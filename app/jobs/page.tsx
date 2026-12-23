@@ -10,7 +10,7 @@ export default async function JobsPage() {
 
   const { data: jobs, error: jobsError } = await supabase
     .from("jobs")
-    .select("id, employer, job_title, country, city, salary_text, job_status, sponsorship_status, sponsorship_evidence, work_permit_cost_coverage, evidence_url, job_url, application_url, fit_notes, date_found, last_checked")
+    .select("id, employer, job_title, country, city, salary_text, contract_type, job_status, international_candidates_accepted, sponsorship_status, sponsorship_evidence, work_permit_cost_coverage, evidence_url, job_url, application_url, requirements, fit_notes, date_found, last_checked")
     .eq("user_id", data.claims.sub)
     .order("date_found", { ascending: false })
     .limit(200);
