@@ -89,7 +89,7 @@ export async function saveJob(input: JobInput) {
 
   const result = input.id
     ? await supabase.from("jobs").update(values).eq("id", input.id).eq("user_id", userId).select("id").maybeSingle()
-    : await supabase.from("jobs").insert({ ...values, job_key: jobUrl.toLowerCase().replace(/^https?:\\/\\//, "").replace(/^www\\./, "").replace(/\\/+$/, "").slice(0, 500) }).select("id").single();
+    : await supabase.from("jobs").insert({ ...values, job_key: jobUrl.toLowerCase().replace("https://", "").replace("http://", "").replace("www.", "").slice(0, 500) }).select("id").single();
 
   if (result.error) return { error: result.error.message };
   if (!result.data) return { error: "This vacancy was not found in your account. Refresh and try again." };
