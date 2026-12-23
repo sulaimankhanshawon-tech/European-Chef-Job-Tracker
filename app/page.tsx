@@ -41,6 +41,10 @@ export default async function DashboardPage() {
         <Link className="primary-link" href="/jobs">Open job tracker</Link>
       </section>
       <section className="panel">
+        <div><p className="eyebrow">DOCUMENT WORKSPACE</p><h2>Manage CVs and cover letters</h2><p>Store your master CV, tailored versions and supporting documents securely, then link them to vacancies and applications.</p></div>
+        <Link className="primary-link" href="/documents">Open document library</Link>
+      </section>
+      <section className="panel">
         <div><p className="eyebrow">APPLICATION WORKSPACE</p><h2>Track your applications</h2><p>Connect each vacancy to its CV version, cover letter, preparation date, confirmed submission, employer reference and next follow-up.</p></div>
         <Link className="primary-link" href="/applications">Open applications</Link>
       </section>
