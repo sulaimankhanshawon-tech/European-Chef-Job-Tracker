@@ -37,8 +37,8 @@ export default async function DashboardPage() {
         <span className="status-pill">Sponsorship required</span>
       </section>
       <section className="panel">
-        <div><p className="eyebrow">NEXT MODULE</p><h2>Job tracker is being connected</h2><p>Your secure database is ready. The next build step is the searchable vacancy table, sponsorship evidence links, and application workflow.</p></div>
-        <Link className="primary-link" href="/login">Account settings</Link>
+        <div><p className="eyebrow">VACANCY WORKSPACE</p><h2>Your job tracker is ready</h2><p>Open your saved vacancies, search by employer or country, and review sponsorship evidence and work-permit cost coverage.</p></div>
+        <Link className="primary-link" href="/jobs">Open job tracker</Link>
       </section>
       <footer>Private workspace · Europe-wide search · Time zone: Asia/Riyadh</footer>
     </main>
