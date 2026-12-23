@@ -103,6 +103,10 @@ export async function deleteJob(id: string) {
   const { data, error: authError } = await supabase.auth.getClaims();
   const userId = data?.claims?.sub;
   if (authError || !userId) return { error: "Your session has expired. Please sign in again." };
+  const { count, error: linkedError } = await supabase
+    .from("applications").select("id", { count: "exact", head: true }).eq("job_id", id).eq("user_id", userId);
+  if (linkedError) return { error: linkedError.message };
+  if ((count ?? 0) > 0) return { error: "This vacancy has linked application records. It cannot be deleted until those application records are handled, to protect your application history." };
   const { data: deleted, error } = await supabase
     .from("jobs").delete().eq("id", id).eq("user_id", userId).select("id").maybeSingle();
   if (error) return { error: error.message };
