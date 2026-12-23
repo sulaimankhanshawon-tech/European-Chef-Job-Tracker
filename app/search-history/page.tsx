@@ -16,7 +16,7 @@ export default async function SearchHistoryPage() {
     <main className="shell">
       <header className="topbar">
         <Link className="brand brand-link" href="/"><span className="brand-mark">EC</span><span>European Chef Tracker</span></Link>
-        <div className="top-actions"><Link className="quiet-button" href="/jobs">Jobs</Link><Link className="quiet-button" href="/applications">Applications</Link><Link className="quiet-button" href="/profile">Profile</Link><Link className="quiet-button" href="/">Dashboard</Link></div>
+        <div className="top-actions"><Link className="quiet-button" href="/import">Import report</Link><Link className="quiet-button" href="/jobs">Jobs</Link><Link className="quiet-button" href="/applications">Applications</Link><Link className="quiet-button" href="/profile">Profile</Link><Link className="quiet-button" href="/">Dashboard</Link></div>
       </header>
       <section className="page-heading">
         <p className="eyebrow">CAREER WORKSPACE / SEARCH HISTORY</p>
