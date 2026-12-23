@@ -166,6 +166,17 @@ footer { color: #829087; font-size: 12px; padding-top: 32px; }
 @media(max-width:680px) { .document-overview { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 
 
+/* Daily report import */
+.import-guidance { background:#fff; border:1px solid var(--line); border-radius:16px; padding:21px 24px; margin-bottom:16px; }
+.import-guidance h2 { margin-bottom:10px; }
+.import-guidance ul { margin:0; padding-left:20px; color:var(--muted); font-size:13px; line-height:1.8; }
+.import-json-label { display:grid; gap:9px; color:var(--muted); font-size:12px; font-weight:700; }
+.import-json { width:100%; min-height:360px; resize:vertical; border:1px solid var(--line); border-radius:10px; padding:14px; color:var(--ink); background:#fbfdfb; font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace; outline:none; }
+.import-json:focus { border-color:var(--green); box-shadow:0 0 0 3px #176b4b18; }
+.import-editor .editor-footer { align-items:center; }
+.import-error { background:#fff0f0; color:#9b2929; border:1px solid #f1caca; border-radius:10px; padding:12px 14px; font-size:13px; line-height:1.5; }
+@media(max-width:680px) { .import-guidance { padding:18px; } .import-json { min-height:300px; } .import-editor .editor-footer { align-items:flex-start; } }
+
 /* Interview tracker */
 .interview-link { color:var(--green-dark); font-weight:700; text-decoration:none; }
 .interview-link:hover { text-decoration:underline; }
