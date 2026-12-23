@@ -52,6 +52,11 @@ export default async function DashboardPage() {
         <div><p className="eyebrow">APPLICATION WORKSPACE</p><h2>Track your applications</h2><p>Connect each vacancy to its CV version, cover letter, preparation date, confirmed submission, employer reference and next follow-up.</p></div>
         <Link className="primary-link" href="/applications">Open applications</Link>
       </section>
+
+      <section className="panel">
+        <div><p className="eyebrow">CANDIDATE PROFILE</p><h2>Manage your job-search preferences</h2><p>Update your target countries, chef roles and international work-permit requirements.</p></div>
+        <Link className="primary-link" href="/profile">Open candidate profile</Link>
+      </section>
       <footer>Private workspace · Europe-wide search · Time zone: Asia/Riyadh</footer>
     </main>
   );
