@@ -194,3 +194,11 @@ footer { color: #829087; font-size: 12px; padding-top: 32px; }
 .search-report-details { margin-top: 14px; color: var(--muted); }
 .search-report-details summary { cursor: pointer; color: var(--green); font-weight: 700; }
 .search-report-details p { white-space: pre-wrap; line-height: 1.55; }
+
+
+/* Source monitoring workspace */
+.source-section { margin-top: 26px; }
+.source-section-heading { display:flex; justify-content:space-between; align-items:center; margin:0 0 12px; }
+.source-section-heading h2 { margin:0; }
+.source-guidance { margin-top:24px; }
+.source-guidance li { margin:3px 0; }
