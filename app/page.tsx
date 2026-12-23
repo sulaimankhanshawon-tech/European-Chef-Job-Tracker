@@ -57,7 +57,11 @@ export default async function DashboardPage() {
         <div><p className="eyebrow">CANDIDATE PROFILE</p><h2>Manage your job-search preferences</h2><p>Update your target countries, chef roles and international work-permit requirements.</p></div>
         <Link className="primary-link" href="/profile">Open candidate profile</Link>
       </section>
-      <footer>Private workspace · Europe-wide search · Time zone: Asia/Riyadh</footer>
+
+      <section className="panel">
+        <div><p className="eyebrow">SEARCH ACTIVITY</p><h2>Review your search history</h2><p>Record completed searches, countries checked, vacancy counts and verified sponsorship results.</p></div>
+        <Link className="primary-link" href="/search-history">Open search history</Link>
+      </section>\n      <footer>Private workspace · Europe-wide search · Time zone: Asia/Riyadh</footer>
     </main>
   );
 }
