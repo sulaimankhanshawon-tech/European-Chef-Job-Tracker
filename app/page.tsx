@@ -59,7 +59,11 @@ export default async function DashboardPage() {
       </section>
 
       <section className="panel">
-        <div><p className="eyebrow">SEARCH ACTIVITY</p><h2>Review your search history</h2><p>Record completed searches, countries checked, vacancy counts and verified sponsorship results.</p></div>
+        <div><p className="eyebrow">DAILY REPORT IMPORT</p><h2>Save your daily search results</h2><p>Import the structured report from your scheduled search. Verified vacancies and search history are added to your private database.</p></div>
+        <Link className="primary-link" href="/import">Import daily report</Link>
+      </section>
+      <section className="panel">
+        <div><p className="eyebrow">SEARCH ACTIVITY</p><h2>Review your search history</h2><p>Review completed searches, countries checked, vacancy counts and verified sponsorship results.</p></div>
         <Link className="primary-link" href="/search-history">Open search history</Link>
       </section>\n      <footer>Private workspace · Europe-wide search · Time zone: Asia/Riyadh</footer>
     </main>
