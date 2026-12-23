@@ -63,6 +63,10 @@ export default async function DashboardPage() {
         <Link className="primary-link" href="/import">Import daily report</Link>
       </section>
       <section className="panel">
+        <div><p className="eyebrow">SOURCE MONITORING</p><h2>Register employer and job-board feeds</h2><p>Build a private list of public RSS/Atom sources. Feed entries remain candidates until employer sponsorship is independently verified.</p></div>
+        <Link className="primary-link" href="/sources">Manage job sources</Link>
+      </section>
+      <section className="panel">
         <div><p className="eyebrow">SEARCH ACTIVITY</p><h2>Review your search history</h2><p>Review completed searches, countries checked, vacancy counts and verified sponsorship results.</p></div>
         <Link className="primary-link" href="/search-history">Open search history</Link>
       </section>\n      <footer>Private workspace · Europe-wide search · Time zone: Asia/Riyadh</footer>
