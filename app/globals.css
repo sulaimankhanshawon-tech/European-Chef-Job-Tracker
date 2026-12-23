@@ -97,3 +97,36 @@ footer { color: #829087; font-size: 12px; padding-top: 32px; }
  .job-links { gap: 10px; }
 }
 @media (max-width: 430px) { .jobs-toolbar { grid-template-columns: 1fr; } .jobs-search { grid-column: auto; } .top-actions { gap: 2px; } }
+
+
+/* Vacancy management */
+.jobs-actions { display:flex; justify-content:space-between; align-items:center; gap:16px; margin:0 0 14px; color:var(--muted); font-size:13px; }
+.jobs-actions strong { color:var(--ink); }
+.add-job-button { margin:0; }
+.jobs-feedback { background:var(--mint); color:var(--green-dark); border:1px solid #cfe3d6; border-radius:10px; padding:12px 14px; font-size:13px; margin:0 0 14px; }
+.job-editor { background:#fff; border:1px solid var(--line); border-radius:18px; padding:22px; margin:0 0 18px; box-shadow:0 8px 28px rgba(20,50,35,.04); }
+.editor-heading, .editor-footer { display:flex; justify-content:space-between; align-items:center; gap:16px; }
+.editor-heading { margin-bottom:18px; }
+.editor-heading .eyebrow { margin-bottom:6px; }
+.editor-heading h2 { margin:0; }
+.editor-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; }
+.editor-grid label { display:grid; gap:7px; font-size:12px; font-weight:700; color:var(--muted); min-width:0; }
+.editor-grid input, .editor-grid select, .editor-grid textarea { width:100%; min-width:0; border:1px solid var(--line); border-radius:9px; padding:11px 12px; color:var(--ink); background:#fff; font:inherit; font-size:13px; outline:none; }
+.editor-grid textarea { resize:vertical; line-height:1.5; }
+.editor-grid input:focus, .editor-grid select:focus, .editor-grid textarea:focus { border-color:var(--green); box-shadow:0 0 0 3px #176b4b18; }
+.wide-field { grid-column:1 / -1; }
+.editor-footer { border-top:1px solid var(--line); margin-top:18px; padding-top:15px; }
+.editor-footer span { color:var(--muted); font-size:11px; line-height:1.5; }
+.editor-footer .primary-button { margin:0; }
+.job-management { display:flex; justify-content:flex-end; gap:8px; margin-top:12px; }
+.job-management button { border:1px solid var(--line); background:#fff; border-radius:8px; padding:7px 12px; color:var(--green); font-size:12px; font-weight:700; cursor:pointer; }
+.job-management button:hover { background:var(--mint); }
+.job-management .delete-job { color:#a33b3b; }
+.job-management button:disabled { opacity:.55; cursor:wait; }
+.empty-state .primary-button { margin-top:18px; }
+@media (max-width:680px) {
+ .jobs-actions, .editor-heading, .editor-footer { align-items:flex-start; flex-direction:column; }
+ .editor-grid { grid-template-columns:1fr; }
+ .wide-field { grid-column:auto; }
+ .job-editor { padding:17px; }
+}
