@@ -36,6 +36,7 @@ export async function saveInterview(input: InterviewInput) {
     .select("id").eq("id", input.application_id).eq("user_id", userId).maybeSingle();
   if (appError || !application) return { error: "The selected application was not found in your account." };
 
+  if (input.interview_at && Number.isNaN(Date.parse(input.interview_at))) return { error: "Enter a valid interview date and time." };
   const values = {
     user_id: userId,
     application_id: input.application_id,
@@ -47,8 +48,6 @@ export async function saveInterview(input: InterviewInput) {
     outcome: input.outcome || "Scheduled",
     preparation_notes: input.preparation_notes.trim() || null,
   };
-  if (input.interview_at && Number.isNaN(Date.parse(input.interview_at))) return { error: "Enter a valid interview date and time." };
-
   const result = input.id
     ? await supabase.from("interviews").update(values).eq("id", input.id).eq("user_id", userId).select("id").maybeSingle()
     : await supabase.from("interviews").insert(values).select("id").single();
