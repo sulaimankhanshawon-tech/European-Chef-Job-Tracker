@@ -12,9 +12,9 @@ A private, personal job-search and application dashboard for international chef 
 
 ## Architecture
 
-- Web app: Next.js (planned)
+- Web app: Next.js 16 / React 19
 - Database and authentication: Supabase project `wmevydlnxosbjmndalsw` in EU West (Ireland)
-- Hosting: Vercel (to be connected after the app scaffold is ready)
+- Hosting: Vercel, connected to the GitHub `main` branch
 - Scheduled search/report: ChatGPT automation at 08:00 Asia/Riyadh; this currently sends a report and does not automatically write rows into this database.
 
 ## Database
@@ -42,4 +42,4 @@ Every public table has Row Level Security enabled. Rows are scoped to the authen
 
 ## Local development
 
-The application scaffold and environment template will be added next. Do not commit real API keys or secrets.
+Install dependencies with `npm install`, then run `npm run dev`. Configure the variables listed in `.env.example`. Never commit real API keys or secrets.
