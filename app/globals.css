@@ -164,3 +164,8 @@ footer { color: #829087; font-size: 12px; padding-top: 32px; }
 .document-toolbar { margin-top:16px; }
 .job-management button:disabled { opacity:.55; cursor:wait; }
 @media(max-width:680px) { .document-overview { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+
+
+/* Interview tracker */
+.interview-link { color:var(--green-dark); font-weight:700; text-decoration:none; }
+.interview-link:hover { text-decoration:underline; }
