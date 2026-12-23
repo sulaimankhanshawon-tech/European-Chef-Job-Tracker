@@ -33,8 +33,9 @@ export async function saveDocument(input: DocumentInput) {
     if (error || !job) return { error: "The selected vacancy was not found in your account." };
   }
   if (input.application_id) {
-    const { data: app, error } = await supabase.from("applications").select("id").eq("id", input.application_id).eq("user_id", userId).maybeSingle();
+    const { data: app, error } = await supabase.from("applications").select("id,job_id").eq("id", input.application_id).eq("user_id", userId).maybeSingle();
     if (error || !app) return { error: "The selected application was not found in your account." };
+    if (input.job_id && app.job_id !== input.job_id) return { error: "The selected application belongs to a different vacancy. Choose the matching vacancy or clear the vacancy link." };
   }
 
   const { error } = await supabase.from("documents").insert({
