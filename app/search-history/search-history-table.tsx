@@ -25,7 +25,13 @@ export default function SearchHistoryTable({ runs }: { runs: Run[] }) {
 
   const totals = useMemo(() => runs.reduce((a, r) => ({ checked: a.checked + r.jobs_checked, matches: a.matches + r.new_matches, verified: a.verified + r.verified_sponsorship_matches }), { checked: 0, matches: 0, verified: 0 }), [runs]);
 
-  function toLocalInput(value: string) {\n  const date = new Date(value);\n  const offset = date.getTimezoneOffset();\n  return new Date(date.getTime() - offset * 60000).toISOString().slice(0, 16);\n}\n\nfunction add() {
+  function toLocalInput(value: string) {
+  const date = new Date(value);
+  const offset = date.getTimezoneOffset();
+  return new Date(date.getTime() - offset * 60000).toISOString().slice(0, 16);
+}
+
+function add() {
     setForm({ ...blank, started_at: new Date().toISOString().slice(0, 16) });
     setEditing(false); setMessage(""); setOpen(true);
   }
@@ -36,7 +42,8 @@ export default function SearchHistoryTable({ runs }: { runs: Run[] }) {
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setMessage("");
     startTransition(async () => {
-      const payload = { ...form, started_at: new Date(form.started_at).toISOString(), completed_at: form.completed_at ? new Date(form.completed_at).toISOString() : "" };\n      const result = await saveSearchRun(payload);
+      const payload = { ...form, started_at: new Date(form.started_at).toISOString(), completed_at: form.completed_at ? new Date(form.completed_at).toISOString() : "" };
+      const result = await saveSearchRun(payload);
       setMessage(result.error ?? result.success ?? "Saved.");
       if (result.success) { setOpen(false); router.refresh(); }
     });
