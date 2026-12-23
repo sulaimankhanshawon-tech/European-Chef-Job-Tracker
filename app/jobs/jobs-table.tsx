@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { deleteJob, saveJob, type JobInput } from "./actions";
 
@@ -82,7 +82,7 @@ export default function JobsTable({ jobs }: { jobs: Job[] }) {
     setForm((current) => ({ ...current, [key]: value }));
   }
 
-  function submitForm(event: React.FormEvent<HTMLFormElement>) {
+  function submitForm(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMessage("");
     startTransition(async () => {
