@@ -25,18 +25,18 @@ export default function SearchHistoryTable({ runs }: { runs: Run[] }) {
 
   const totals = useMemo(() => runs.reduce((a, r) => ({ checked: a.checked + r.jobs_checked, matches: a.matches + r.new_matches, verified: a.verified + r.verified_sponsorship_matches }), { checked: 0, matches: 0, verified: 0 }), [runs]);
 
-  function add() {
+  function toLocalInput(value: string) {\n  const date = new Date(value);\n  const offset = date.getTimezoneOffset();\n  return new Date(date.getTime() - offset * 60000).toISOString().slice(0, 16);\n}\n\nfunction add() {
     setForm({ ...blank, started_at: new Date().toISOString().slice(0, 16) });
     setEditing(false); setMessage(""); setOpen(true);
   }
   function edit(run: Run) {
-    setForm({ id: run.id, started_at: run.started_at.slice(0, 16), completed_at: run.completed_at?.slice(0, 16) ?? "", run_type: run.run_type, countries_searched: run.countries_searched ?? [], jobs_checked: run.jobs_checked, new_matches: run.new_matches, verified_sponsorship_matches: run.verified_sponsorship_matches, report_text: run.report_text ?? "" });
+    setForm({ id: run.id, started_at: toLocalInput(run.started_at), completed_at: run.completed_at ? toLocalInput(run.completed_at) : "", run_type: run.run_type, countries_searched: run.countries_searched ?? [], jobs_checked: run.jobs_checked, new_matches: run.new_matches, verified_sponsorship_matches: run.verified_sponsorship_matches, report_text: run.report_text ?? "" });
     setEditing(true); setMessage(""); setOpen(true);
   }
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setMessage("");
     startTransition(async () => {
-      const result = await saveSearchRun(form);
+      const payload = { ...form, started_at: new Date(form.started_at).toISOString(), completed_at: form.completed_at ? new Date(form.completed_at).toISOString() : "" };\n      const result = await saveSearchRun(payload);
       setMessage(result.error ?? result.success ?? "Saved.");
       if (result.success) { setOpen(false); router.refresh(); }
     });
