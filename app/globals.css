@@ -169,3 +169,12 @@ footer { color: #829087; font-size: 12px; padding-top: 32px; }
 /* Interview tracker */
 .interview-link { color:var(--green-dark); font-weight:700; text-decoration:none; }
 .interview-link:hover { text-decoration:underline; }
+
+.profile-editor { margin-top: 24px; }
+.profile-choice-section { border-top: 1px solid var(--line); margin-top: 24px; padding-top: 20px; }
+.profile-choice-section h2 { font-size: 18px; margin: 0 0 6px; }
+.profile-choice-section p { color: var(--muted); margin: 0 0 14px; }
+.profile-check-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.profile-check { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.profile-check input { width: 17px; height: 17px; accent-color: var(--green); }
+@media (max-width: 640px) { .profile-check-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
