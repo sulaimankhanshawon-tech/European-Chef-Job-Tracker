@@ -40,6 +40,10 @@ export default async function DashboardPage() {
         <div><p className="eyebrow">VACANCY WORKSPACE</p><h2>Your job tracker is ready</h2><p>Open your saved vacancies, search by employer or country, and review sponsorship evidence and work-permit cost coverage.</p></div>
         <Link className="primary-link" href="/jobs">Open job tracker</Link>
       </section>
+      <section className="panel">
+        <div><p className="eyebrow">APPLICATION WORKSPACE</p><h2>Track your applications</h2><p>Connect each vacancy to its CV version, cover letter, preparation date, confirmed submission, employer reference and next follow-up.</p></div>
+        <Link className="primary-link" href="/applications">Open applications</Link>
+      </section>
       <footer>Private workspace · Europe-wide search · Time zone: Asia/Riyadh</footer>
     </main>
   );
