@@ -68,6 +68,7 @@ export default async function ApplicationCentrePage() {
         <div><p className="eyebrow">SHARED TRACKING</p><h2>One application history for both channels</h2><p>Applications from connected portals and recruitment agencies will be tracked together, with source, employer, vacancy link, status and submission confirmation. Duplicate employer/vacancy applications should be flagged.</p></div>
         <Link className="primary-link" href="/applications">Open application tracker</Link>
       </section>
+      <section className="panel"><div><p className="eyebrow">RECRUITER RELATIONSHIP MANAGEMENT</p><h2>Recruiter Contact Centre</h2><p>Store recruiter contact details and track actual messages, replies, contact history and follow-up dates across Channel A and Channel B.</p></div><Link className="primary-link" href="/recruiter-contacts">Open Recruiter Contact Centre</Link></section>
       <footer>AI Application Centre · Channel A: personal portals · Channel B: verified European agencies</footer>
     </main>
   );
