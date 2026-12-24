@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { addPortalConnection } from "./actions";
+import { addPortalConnection, enableStandingAuthorization, revokeStandingAuthorization } from "./actions";
 
 export default async function AutomaticApplicationsPage() {
   const supabase = await createClient();
@@ -9,9 +9,10 @@ export default async function AutomaticApplicationsPage() {
   const userId = auth?.claims?.sub;
   if (authError || !userId) redirect("/login");
 
-  const [{ data: portals }, { data: tasks }] = await Promise.all([
+  const [{ data: portals }, { data: tasks }, { data: authorization }] = await Promise.all([
     supabase.from("application_portal_connections").select("id,display_name,portal_url,connection_status,connection_method,updated_at").eq("user_id", userId).order("created_at", { ascending: false }),
     supabase.from("application_tasks").select("id,channel,status,eligibility_status,document_status,pause_reason,next_action,confirmation_reference,created_at,jobs(employer,job_title,country)").eq("user_id", userId).order("created_at", { ascending: false }),
+    supabase.from("application_submission_policies").select("enabled,authorized_at,revoked_at,authorization_version").eq("user_id", userId).maybeSingle(),
   ]);
 
   return <main className="shell">
@@ -22,15 +23,37 @@ export default async function AutomaticApplicationsPage() {
     <section className="page-heading">
       <p className="eyebrow">CONTROLLED APPLICATION WORKFLOW</p>
       <h1>Automatic Application Engine</h1>
-      <p className="subheading">Register supported portals, prepare eligible applications and track every pause, approval and confirmed submission.</p>
+      <p className="subheading">Set a standing policy for routine applications, connect supported portals and track every pause and confirmed submission.</p>
     </section>
     <section className="panel application-safety-panel">
-      <div><p className="eyebrow">CURRENT CAPABILITY</p><h2>Portal registry and secure application queue</h2>
-      <p>The database foundation is ready. Portal registration below saves the public portal URL only. Live account connection and browser actions require a supported integration to be connected and tested. No credentials, cookies or CAPTCHA answers are stored here.</p></div>
+      <div><p className="eyebrow">CURRENT CAPABILITY</p><h2>Application policy and secure queue</h2>
+      <p>The standing policy is stored separately from portal connections. Portal registration saves the public URL only; it does not connect your account. Live account connection, vacancy-to-portal execution and browser submission still require supported integrations to be connected and tested.</p></div>
+    </section>
+    <section className="panel">
+      <p className="eyebrow">STANDING AUTHORIZATION</p><h2>Routine applications without per-job approval</h2>
+      {authorization?.enabled ? <>
+        <p><strong>Enabled.</strong> Routine applications may proceed under the saved criteria without a separate approval for each vacancy, once the execution integrations are operational.</p>
+        <p><small>Authorized: {authorization.authorized_at ? new Date(authorization.authorized_at).toLocaleString() : "Recorded"}</small></p>
+        <form action={revokeStandingAuthorization}><button className="quiet-button" type="submit">Revoke standing authorization</button></form>
+      </> : <>
+        <p>Enable once to authorize routine applications within this scope. You can revoke it at any time.</p>
+        <ul>
+          <li>Countries: Ireland, Croatia, Poland, Slovenia, Austria, Switzerland, Liechtenstein, Hungary and Germany.</li>
+          <li>Roles: Junior Sous Chef, Chef de Partie, Appetizer Chef and Sous Chef in small restaurants, plus genuinely matching cook/chef vacancies.</li>
+          <li>Channel A: only direct-employer vacancies with verified international-candidate eligibility and employer work-permit support.</li>
+          <li>Channel B: only verified recruitment agencies; employer sponsorship and international eligibility are assessed separately for each vacancy.</li>
+          <li>Prepare tailored CVs, cover letters and truthful application answers using your verified profile.</li>
+          <li>No routine per-job approval. Do not submit if required information or a legally required declaration is unresolved.</li>
+        </ul>
+        <form action={enableStandingAuthorization}>
+          <label className="full-width"><input type="checkbox" name="standing_authorization" value="yes" required /> I authorize automatic submission of routine applications that meet the criteria above, when the supported integrations are connected. I understand that CAPTCHA/security checks, missing personal information, legally required declarations or consent, and unsupported portals will pause the process.</label>
+          <button className="primary-button" type="submit">Enable standing authorization</button>
+        </form>
+      </>}
     </section>
     <section className="panel">
       <div><p className="eyebrow">CHANNEL A — MY JOB PORTALS</p><h2>Register a job portal</h2>
-      <p>Use the official portal URL. This does not connect your account or authorize applications.</p></div>
+      <p>Use the official portal URL. This does not connect your account or authorize applications by itself.</p></div>
       <form action={addPortalConnection} className="form-grid">
         <label>Portal name<input name="display_name" required placeholder="Example: Employer careers portal" /></label>
         <label>Provider key<input name="provider_key" required placeholder="example-portal" pattern="[a-z0-9][a-z0-9_-]{1,60}" /></label>
@@ -44,7 +67,7 @@ export default async function AutomaticApplicationsPage() {
       </article>) : <p>No portals registered yet.</p>}</div>
     </section>
     <section className="panel">
-      <div><p className="eyebrow">SHARED QUEUE — CHANNEL A & B</p><h2>Application tasks</h2><p>Every vacancy must pass its channel-specific eligibility checks and document review. A task pauses when human action is required.</p></div>
+      <div><p className="eyebrow">SHARED QUEUE — CHANNEL A & B</p><h2>Application tasks</h2><p>Every vacancy must pass its channel-specific eligibility checks and document preparation gates.</p></div>
       <div className="record-list">{(tasks || []).length ? tasks!.map((task: any) => <article className="record-card" key={task.id}>
         <div><strong>{task.jobs?.job_title || "Vacancy"}</strong><p>{task.jobs?.employer || "Employer"} · {task.jobs?.country || ""} · Channel {task.channel}</p><small>Eligibility: {task.eligibility_status} · Documents: {task.document_status}</small>
         {task.pause_reason && <p>{task.pause_reason}</p>}{task.next_action && <small>Next: {task.next_action}</small>}
@@ -53,10 +76,10 @@ export default async function AutomaticApplicationsPage() {
       </article>) : <p>No application tasks yet. Tasks will appear here after a vacancy passes the eligibility and document gates.</p>}</div>
     </section>
     <section className="panel">
-      <p className="eyebrow">HUMAN CHECKPOINTS</p><h2>When the engine must pause</h2>
-      <ul><li>Portal login, re-authentication or account linking.</li><li>CAPTCHA, identity verification or anti-bot challenge.</li><li>Missing personal details or unanswered employer questions.</li><li>Work-permit, salary, relocation or legal declarations needing your confirmation.</li><li>Final review and explicit approval before submission.</li></ul>
+      <p className="eyebrow">NON-WAIVABLE CHECKPOINTS</p><h2>When the engine must pause</h2>
+      <ul><li>Portal login, re-authentication or account linking when the session is unavailable.</li><li>CAPTCHA, identity verification or anti-bot challenge.</li><li>Missing personal details or unanswered employer questions.</li><li>Work-permit, salary, relocation or legal declarations requiring your personal confirmation.</li><li>Any portal-required consent that cannot be validly covered by this standing policy.</li></ul>
       <p>“Submitted” is reserved for a portal-confirmed result with a confirmation reference or equivalent evidence.</p>
     </section>
-    <footer>Automatic Application Engine · Credentials stay with the supported secure connection provider, never in this database.</footer>
+    <footer>Automatic Application Engine · Never store portal passwords, session cookies, access tokens or CAPTCHA answers in this database.</footer>
   </main>;
 }
