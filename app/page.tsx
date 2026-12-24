@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function DashboardPage() {
@@ -77,6 +78,7 @@ export default async function DashboardPage() {
         <div><p className="eyebrow">AI APPLICATION CENTRE</p><h2>Apply through two channels</h2><p>Connect your own job portal accounts, and discover European recruitment agencies whose websites and job portals accept applications from international chefs.</p></div>
         <Link className="primary-link" href="/application-centre">Open AI Application Centre</Link>
       </section>
+      <section className="panel"><div><p className="eyebrow">RECRUITER CONTACT CENTRE</p><h2>Manage recruiter relationships</h2><p>Keep recruiter names, emails, phone numbers, LinkedIn details, replies, conversation history and follow-up dates in one place across both channels.</p></div><Link className="primary-link" href="/recruiter-contacts">Open Recruiter Contact Centre</Link></section>
       <footer>Private workspace · Europe-wide search · Time zone: Asia/Riyadh</footer>
     </main>
   );
