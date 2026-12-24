@@ -73,3 +73,62 @@ export async function rejectAgency(formData: FormData) {
   if (updateError) throw new Error(updateError.message);
   revalidatePath("/agencies");
 }
+
+
+export async function reviewAgencyVacancy(formData: FormData) {
+  const supabase = await createClient();
+  const { data: auth, error: authError } = await supabase.auth.getClaims();
+  const userId = auth?.claims?.sub;
+  if (authError || !userId) redirect("/login");
+
+  const id = String(formData.get("vacancy_id") ?? "");
+  const international = String(formData.get("international_candidate_status") ?? "Unverified");
+  const sponsorship = String(formData.get("sponsorship_status") ?? "Unverified");
+  const costCoverage = String(formData.get("work_permit_cost_coverage") ?? "Not stated");
+  const status = String(formData.get("vacancy_status") ?? "Needs review");
+  const evidence = String(formData.get("sponsorship_evidence") ?? "").trim().slice(0,5000);
+  const reviewNotes = String(formData.get("review_notes") ?? "").trim().slice(0,5000);
+  const evidenceUrlRaw = String(formData.get("evidence_url") ?? "").trim();
+
+  if (!id) throw new Error("Vacancy record is missing.");
+  if (!["Unverified","Accepted","Not accepted"].includes(international)) throw new Error("Invalid international-candidate status.");
+  if (!["Unverified","Verified","Not offered"].includes(sponsorship)) throw new Error("Invalid employer permit-support status.");
+  if (!["Fully covered","Partially covered","Not stated","Not covered"].includes(costCoverage)) throw new Error("Invalid permit-cost coverage.");
+  if (!["Discovered","Needs review","Verified match","Rejected","Closed"].includes(status)) throw new Error("Invalid vacancy decision.");
+
+  let evidenceUrl: string | null = null;
+  if (evidenceUrlRaw) {
+    try {
+      const parsed = new URL(evidenceUrlRaw);
+      if (parsed.protocol !== "https:" || parsed.username || parsed.password) throw new Error();
+      evidenceUrl = parsed.toString();
+    } catch {
+      throw new Error("Evidence URL must be a public HTTPS link.");
+    }
+  }
+
+  if (status === "Verified match" && (international !== "Accepted" || sponsorship !== "Verified" || !evidence || !evidenceUrl)) {
+    throw new Error("A verified match requires confirmed international eligibility, verified employer work-permit support, written evidence and an evidence URL.");
+  }
+  if (status === "Verified match" && (costCoverage === "Not covered")) {
+    throw new Error("This tracker excludes vacancies where work-permit costs are explicitly not covered. Keep it under review or reject it.");
+  }
+  if (international === "Not accepted" || sponsorship === "Not offered") {
+    if (status === "Verified match") throw new Error("This vacancy cannot be a verified match with these eligibility results.");
+  }
+
+  const { error: updateError } = await supabase.from("agency_vacancies").update({
+    international_candidate_status: international,
+    sponsorship_status: sponsorship,
+    work_permit_cost_coverage: costCoverage,
+    vacancy_status: status,
+    sponsorship_evidence: evidence || null,
+    evidence_url: evidenceUrl,
+    review_notes: reviewNotes || null,
+    last_checked_at: new Date().toISOString()
+  }).eq("id",id).eq("user_id",userId);
+
+  if (updateError) throw new Error(updateError.message);
+  revalidatePath("/agencies");
+  revalidatePath("/application-centre");
+}
