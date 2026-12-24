@@ -69,7 +69,11 @@ export default async function DashboardPage() {
       <section className="panel">
         <div><p className="eyebrow">SEARCH ACTIVITY</p><h2>Review your search history</h2><p>Review completed searches, countries checked, vacancy counts and verified sponsorship results.</p></div>
         <Link className="primary-link" href="/search-history">Open search history</Link>
-      </section>\n      <footer>Private workspace · Europe-wide search · Time zone: Asia/Riyadh</footer>
+      </section>\n      <section className="panel">
+        <div><p className="eyebrow">AI APPLICATION CENTRE</p><h2>Apply through two channels</h2><p>Connect your own job portal accounts, and discover European recruitment agencies whose websites and job portals accept applications from international chefs.</p></div>
+        <Link className="primary-link" href="/application-centre">Open AI Application Centre</Link>
+      </section>
+      <footer>Private workspace · Europe-wide search · Time zone: Asia/Riyadh</footer>
     </main>
   );
 }
