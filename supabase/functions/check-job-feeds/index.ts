@@ -36,11 +36,17 @@ Deno.serve(async (req) => {
   const authHeader = req.headers.get("Authorization");
   if (!authHeader?.startsWith("Bearer ")) return json({ error: "Sign-in required." }, 401);
   const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
-    global: { headers: { Authorization: authHeader } }, auth: { persistSession: false }
+    global: { headers: { Authorization: authHeader } }, auth: { persistSession: false, autoRefreshToken: false }
   });
-  const { data: claimsData, error: claimsError } = await supabase.auth.getClaims();
-  const userId = claimsData?.claims?.sub;
-  if (claimsError || !userId) return json({ error: "Your session is invalid. Please sign in again." }, 401);
+  const token = authHeader.slice("Bearer ".length).trim();
+  if (!token) return json({ error: "Sign-in required." }, 401);
+  // Pass the caller JWT explicitly; stateless Edge Functions have no persisted Auth session.
+  const { data: userData, error: userError } = await supabase.auth.getUser(token);
+  const userId = userData?.user?.id;
+  if (userError || !userId) {
+    console.error("check-job-feeds auth validation failed:", userError?.message ?? "missing user");
+    return json({ error: "Your session is invalid. Please sign in again." }, 401);
+  }
   const { data: sources, error } = await supabase.from("job_sources").select("id,source_name,country,feed_url,source_type").eq("user_id", userId).eq("is_active", true).limit(25);
   if (error) return json({ error: error.message }, 400);
   if (!sources?.length) return json({ checked: 0, collected: 0, message: "No active feeds to check." });
