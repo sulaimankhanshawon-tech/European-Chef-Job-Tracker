@@ -28,7 +28,7 @@ export default async function DocumentsPage() {
     <main className="shell">
       <header className="topbar">
         <Link className="brand brand-link" href="/"><span className="brand-mark">EC</span><span>European Chef Tracker</span></Link>
-        <div className="top-actions"><Link className="quiet-button" href="/jobs">Job tracker</Link><Link className="quiet-button" href="/applications">Applications</Link><Link className="quiet-button" href="/">Dashboard</Link><form action="/auth/signout" method="post"><button className="quiet-button">Sign out</button></form></div>
+        <div className="top-actions"><Link className="quiet-button" href="/jobs">Job tracker</Link><Link className="quiet-button" href="/cv-generator">CV Generator</Link><Link className="quiet-button" href="/applications">Applications</Link><Link className="quiet-button" href="/">Dashboard</Link><form action="/auth/signout" method="post"><button className="quiet-button">Sign out</button></form></div>
       </header>
       <section className="page-heading">
         <p className="eyebrow">CAREER WORKSPACE / PRIVATE FILES</p>
