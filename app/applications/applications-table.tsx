@@ -12,6 +12,7 @@ type Application = {
 };
 
 const statuses = ["Saved", "Preparing", "Ready to apply", "Submitted", "Acknowledged", "Interview", "Offer", "Rejected", "Withdrawn", "Blocked"];
+const proofStatuses = ["Submitted", "Acknowledged", "Interview", "Offer"];
 const blank: ApplicationInput = {
   job_id: "", status: "Saved", date_prepared: "", date_submitted: "", cv_version: "",
   cover_letter_path: "", confirmation_reference: "", next_follow_up: "", notes: "",
@@ -26,6 +27,7 @@ export default function ApplicationsTable({ applications, jobs }: { applications
   const [query, setQuery] = useState("");
   const [message, setMessage] = useState("");
   const [pending, startTransition] = useTransition();
+  const requiresSubmissionProof = proofStatuses.includes(form.status);
 
   const filtered = useMemo(() => applications.filter((item) => {
     const jobText = item.job ? [item.job.employer, item.job.job_title, item.job.country, item.job.city].filter(Boolean).join(" ").toLowerCase() : "";
@@ -96,13 +98,13 @@ export default function ApplicationsTable({ applications, jobs }: { applications
             <label>Application status<select value={form.status} onChange={(e) => set("status", e.target.value)}>{statuses.map((v) => <option key={v}>{v}</option>)}</select></label>
             <label>CV version<input value={form.cv_version} onChange={(e) => set("cv_version", e.target.value)} placeholder="e.g. Chef de Partie CV v2" /></label>
             <label>Date prepared<input type="date" value={form.date_prepared} onChange={(e) => set("date_prepared", e.target.value)} /></label>
-            <label>Date submitted<input type="date" value={form.date_submitted} onChange={(e) => set("date_submitted", e.target.value)} /></label>
+            <label>Date submitted{requiresSubmissionProof && " *"}<input type="date" required={requiresSubmissionProof} value={form.date_submitted} onChange={(e) => set("date_submitted", e.target.value)} /></label>
             <label>Cover letter file / link<input value={form.cover_letter_path} onChange={(e) => set("cover_letter_path", e.target.value)} placeholder="File path or document link" /></label>
-            <label>Confirmation / reference<input value={form.confirmation_reference} onChange={(e) => set("confirmation_reference", e.target.value)} placeholder="Employer confirmation ID" /></label>
+            <label>Confirmation evidence / reference{requiresSubmissionProof && " *"}<input required={requiresSubmissionProof} value={form.confirmation_reference} onChange={(e) => set("confirmation_reference", e.target.value)} placeholder="Portal reference or confirmation email details" /></label>
             <label>Next follow-up date<input type="date" value={form.next_follow_up} onChange={(e) => set("next_follow_up", e.target.value)} /></label>
             <label className="wide-field">Notes<textarea rows={3} value={form.notes} onChange={(e) => set("notes", e.target.value)} placeholder="Contact person, response, next step or blocker." /></label>
           </div>
-          <div className="editor-footer"><span>Only mark Submitted after the employer confirms successful submission. A submission date is required for that status.</span><button className="primary-button" type="submit" disabled={pending}>{pending ? "Saving..." : editing ? "Save changes" : "Save application"}</button></div>
+          <div className="editor-footer"><span>{requiresSubmissionProof ? "A submission date and confirmation evidence are required. Use the portal reference or describe the confirmation email; never guess." : "Keep this record in preparation until the employer or portal confirms receipt."}</span><button className="primary-button" type="submit" disabled={pending}>{pending ? "Saving..." : editing ? "Save changes" : "Save application"}</button></div>
         </form>
       )}
 
@@ -120,7 +122,7 @@ export default function ApplicationsTable({ applications, jobs }: { applications
             <article className="job-card" key={item.id}>
               <div className="job-card-head"><div><p className="job-location">{item.job?.city ? item.job.city + ", " : ""}{item.job?.country ?? "Vacancy unavailable"}</p><h2>{item.job?.job_title ?? "Deleted vacancy"}</h2><p className="job-employer">{item.job?.employer ?? "Linked vacancy not found"}</p></div><span className={["Submitted", "Acknowledged", "Interview", "Offer"].includes(item.status) ? "tag tag-verified" : "tag"}>{item.status}</span></div>
               <div className="job-meta"><span>CV: {item.cv_version || "Not recorded"}</span><span>Prepared: {item.date_prepared || "—"}</span><span>Submitted: {item.date_submitted || "Not submitted"}</span>{item.next_follow_up && <span>Follow-up: {item.next_follow_up}</span>}</div>
-              {item.confirmation_reference && <p className="evidence"><strong>Confirmation:</strong> {item.confirmation_reference}</p>}
+              {item.confirmation_reference && <p className="evidence"><strong>Confirmation evidence:</strong> {item.confirmation_reference}</p>}
               {item.cover_letter_path && <p className="fit-notes"><strong>Cover letter:</strong> {item.cover_letter_path}</p>}
               {item.notes && <p className="fit-notes">{item.notes}</p>}
               <div className="job-management"><button type="button" onClick={() => edit(item)}>Edit</button><button type="button" className="delete-job" onClick={() => remove(item.id)} disabled={pending}>Delete record</button></div>
