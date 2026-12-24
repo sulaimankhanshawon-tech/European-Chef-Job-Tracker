@@ -334,7 +334,7 @@ export default function CvGenerator({ candidateName, currentLocation, jobs, appl
           <p>{aiConfigured ? "Server-side AI configuration detected. Your API key is never sent to the browser." : "AI service is not configured yet. Add OPENAI_API_KEY to Vercel Environment Variables and redeploy to enable AI writing."}</p>
           <span className={aiConfigured ? "tag tag-verified" : "tag"}>{aiConfigured ? "Server key detected" : "Setup required"}</span>
         </div>
-        <div className="cv-ai-note"><strong>Privacy controls</strong><span>Authenticated request · Vacancy ownership checked on server · Provider request uses store=false · No key in client code</span></div>
+        <div className="cv-ai-note"><strong>Before you generate</strong><span>Your name, location, confirmed career facts and selected vacancy details are sent to the OpenAI API to write these documents. API response storage is disabled with store=false; the provider\u2019s data-handling terms still apply. Your API key stays on the server.</span></div>
       </div>
       <div className="panel">
         <div>
