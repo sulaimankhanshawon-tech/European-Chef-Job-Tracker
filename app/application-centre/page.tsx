@@ -57,6 +57,7 @@ export default async function ApplicationCentrePage() {
         <Link className="primary-link" href="/agencies">Open agency directory</Link>
       </section>
       <section className="panel"><div><p className="eyebrow">PRE-SUBMISSION CHECK</p><h2>Application readiness</h2><p>Check your profile, master CV, vacancy-specific CV, cover letter and employer eligibility evidence before preparing to submit.</p></div><Link className="primary-link" href="/readiness">Open readiness checklist</Link></section>\n      <section className="panel"><div><p className="eyebrow">SHARED APPLICATION HISTORY</p><h2>Application activity timeline</h2><p>Review a chronological history of preparation, confirmed submissions, employer responses, interviews, offers and follow-ups across your application records.</p></div><Link className="primary-link" href="/application-timeline">Open activity timeline</Link></section>
+      <section className="panel"><div><p className="eyebrow">AUTOMATIC APPLICATION ENGINE</p><h2>Portal connections & application queue</h2><p>Register supported portals, prepare eligible applications, pause for required human checkpoints and track confirmed submissions.</p></div><Link className="primary-link" href="/automatic-applications">Open Automatic Application Engine</Link></section>
       <section className="panel application-safety-panel">
         <div>
           <p className="eyebrow">APPLICATION SAFETY & ACCURACY</p>
