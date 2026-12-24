@@ -38,3 +38,38 @@ export async function addAgency(formData: FormData) {
   revalidatePath("/application-centre");
   redirect("/agencies?saved=1");
 }
+
+
+export async function verifyAgency(formData: FormData) {
+  const supabase = await createClient();
+  const { data: auth, error: authError } = await supabase.auth.getClaims();
+  const userId = auth?.claims?.sub;
+  if (authError || !userId) redirect("/login");
+  const id = String(formData.get("agency_id") ?? "");
+  const evidence = String(formData.get("agency_verification_evidence") ?? "").trim();
+  if (!id) throw new Error("Agency record is missing.");
+  if (formData.get("confirm_review") !== "on") throw new Error("Confirm that you reviewed the agency's identity and recruitment evidence.");
+  let evidenceUrl: URL;
+  try { evidenceUrl = new URL(evidence); } catch { throw new Error("Add the official verification evidence URL."); }
+  if (evidenceUrl.protocol !== "https:" || evidenceUrl.username || evidenceUrl.password) throw new Error("Use a public HTTPS evidence URL.");
+  const { error: updateError } = await supabase.from("recruitment_agencies").update({
+    agency_verification_status: "Verified",
+    agency_verification_evidence: evidenceUrl.toString()
+  }).eq("id",id).eq("user_id",userId);
+  if (updateError) throw new Error(updateError.message);
+  revalidatePath("/agencies");
+}
+
+export async function rejectAgency(formData: FormData) {
+  const supabase = await createClient();
+  const { data: auth, error: authError } = await supabase.auth.getClaims();
+  const userId = auth?.claims?.sub;
+  if (authError || !userId) redirect("/login");
+  const id = String(formData.get("agency_id") ?? "");
+  if (!id) throw new Error("Agency record is missing.");
+  const { error: updateError } = await supabase.from("recruitment_agencies").update({
+    agency_verification_status: "Rejected"
+  }).eq("id",id).eq("user_id",userId);
+  if (updateError) throw new Error(updateError.message);
+  revalidatePath("/agencies");
+}
