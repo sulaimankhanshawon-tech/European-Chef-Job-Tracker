@@ -25,7 +25,7 @@ export default async function AgencyOutreachPage() {
   return <main className="shell">
     <header className="topbar">
       <Link className="brand brand-link" href="/"><span className="brand-mark">EC</span><span>European Chef Tracker</span></Link>
-      <div className="top-actions"><Link className="quiet-button" href="/agencies">Agency Directory</Link><Link className="quiet-button" href="/agency-contacts">Contact Tracker</Link><Link className="quiet-button" href="/application-centre">AI Application Centre</Link></div>
+      <div className="top-actions"><Link className="quiet-button" href="/agencies">Agency Directory</Link><Link className="quiet-button" href="/recruiter-contacts">Recruiter Contact Centre</Link><Link className="quiet-button" href="/agency-contacts">Contact Tracker</Link><Link className="quiet-button" href="/application-centre">AI Application Centre</Link></div>
     </header>
     <section className="page-heading">
       <p className="eyebrow">CHANNEL B / RECRUITER COMMUNICATION</p>
