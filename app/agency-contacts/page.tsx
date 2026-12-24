@@ -11,10 +11,11 @@ export default async function AgencyContactsPage() {
   if (error || !auth?.claims?.sub) redirect("/login");
   const userId = auth.claims.sub;
 
-  const [{ data: vacancies, error: vacancyError }, { data: agencies }, { data: contacts, error: contactError }] = await Promise.all([
+  const [{ data: vacancies, error: vacancyError }, { data: agencies }, { data: contacts, error: contactError }, { data: outreachMessages, error: outreachError }] = await Promise.all([
     supabase.from("agency_vacancies").select("id,agency_id,job_title,employer_name,country,city,job_url,vacancy_status").eq("user_id",userId).order("discovered_at",{ascending:false}).limit(100),
     supabase.from("recruitment_agencies").select("id,agency_name").eq("user_id",userId),
-    supabase.from("agency_vacancy_contacts").select("*").eq("user_id",userId).order("contact_date",{ascending:false}).limit(250)
+    supabase.from("agency_vacancy_contacts").select("*").eq("user_id",userId).order("contact_date",{ascending:false}).limit(250),
+    supabase.from("agency_outreach_messages").select("id,agency_id,subject,template_type,status,sent_at,reply_received_at,follow_up_date,contact_email,response_summary,created_at").eq("user_id",userId).order("created_at",{ascending:false}).limit(250)
   ]);
   const agencyNames = new Map((agencies ?? []).map(a=>[a.id,a.agency_name]));
   const vacancyNames = new Map((vacancies ?? []).map(v=>[v.id, v.job_title + " · " + (agencyNames.get(v.agency_id) || "Agency")]));
@@ -49,6 +50,17 @@ export default async function AgencyContactsPage() {
           <span>{contact.recruiter_response}</span>
         </div>)}</div>}
       </article>)}</div>
+    </section>
+
+    <section className="source-section">
+      <div className="source-section-heading"><div><p className="eyebrow">AGENCY OUTREACH</p><h2>Messages sent and recruiter replies</h2><p className="subheading">This is the shared outreach history from the Agency Outreach Centre.</p></div><Link className="quiet-button" href="/agency-outreach">Open Outreach Centre</Link></div>
+      {outreachError && <div className="panel error-panel"><p>{outreachError.message}</p></div>}
+      {!outreachError && (!outreachMessages || outreachMessages.length===0) ? <div className="empty-state"><p>No outreach drafts or sent messages have been logged yet.</p><Link className="quiet-button" href="/agency-outreach">Prepare an agency message</Link></div> :
+      <div className="jobs-list">{(outreachMessages ?? []).map(message=><article className="job-card" key={message.id}>
+        <div className="job-card-head"><div><p className="job-location">{agencyNames.get(message.agency_id) || "Agency"} · {message.template_type}</p><h2>{message.subject}</h2><p className="job-employer">{message.contact_email || "Recipient email not recorded"}</p></div><span className="tag">{message.status}</span></div>
+        <div className="job-meta"><span>Sent: {message.sent_at || "Not sent / not recorded"}</span><span>Reply: {message.reply_received_at || "No reply recorded"}</span><span>Follow-up: {message.follow_up_date || "Not scheduled"}</span></div>
+        {message.response_summary && <p>{message.response_summary}</p>}
+      </article>)}</div>}
     </section>
 
     <section className="source-section"><div className="source-section-heading"><div><p className="eyebrow">RECORD A CONTACT</p><h2>Agency vacancy follow-up log</h2></div></div>
