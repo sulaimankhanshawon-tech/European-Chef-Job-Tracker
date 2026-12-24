@@ -202,3 +202,18 @@ footer { color: #829087; font-size: 12px; padding-top: 32px; }
 .source-section-heading h2 { margin:0; }
 .source-guidance { margin-top:24px; }
 .source-guidance li { margin:3px 0; }
+
+
+/* AI application centre */
+.application-channel-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin:0 0 16px; }
+.application-channel-card { background:#fff; border:1px solid var(--line); border-radius:18px; padding:25px; box-shadow:0 8px 28px rgba(20,50,35,.035); }
+.channel-icon { display:grid; place-items:center; width:42px; height:42px; border-radius:13px; background:var(--mint); color:var(--green-dark); font-weight:800; font-size:18px; margin-bottom:22px; }
+.application-channel-card h2 { font-size:23px; margin:0 0 12px; }
+.application-channel-card > p:not(.eyebrow):not(.channel-footnote) { color:var(--muted); line-height:1.65; font-size:14px; }
+.application-channel-card ul { color:var(--muted); font-size:13px; line-height:1.75; padding-left:19px; margin:18px 0; }
+.application-channel-card li { margin:5px 0; }
+.channel-status { display:flex; align-items:center; gap:9px; border-top:1px solid var(--line); padding-top:16px; color:#7a6650; font-size:12px; font-weight:800; }
+.status-dot { width:8px; height:8px; border-radius:50%; background:#d39b4a; }
+.channel-footnote { color:#87938c; font-size:11px; line-height:1.55; margin:10px 0 0; }
+.application-safety-panel { border-left:4px solid var(--green); }
+@media(max-width:760px) { .application-channel-grid { grid-template-columns:1fr; } .application-channel-card { padding:21px; } }
