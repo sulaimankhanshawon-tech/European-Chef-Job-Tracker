@@ -11,7 +11,7 @@ export default async function ApplicationCentrePage() {
     <main className="shell">
       <header className="topbar">
         <Link className="brand brand-link" href="/"><span className="brand-mark">EC</span><span>European Chef Tracker</span></Link>
-        <div className="top-actions"><Link className="quiet-button" href="/applications">Applications</Link><Link className="quiet-button" href="/">Dashboard</Link></div>
+        <div className="top-actions"><Link className="quiet-button" href="/agency-outreach">Agency Outreach</Link><Link className="quiet-button" href="/applications">Applications</Link><Link className="quiet-button" href="/">Dashboard</Link></div>
       </header>
       <section className="page-heading">
         <p className="eyebrow">AUTOMATION WORKSPACE</p>
