@@ -12,7 +12,7 @@ function value(formData: FormData, key: string, max = 10000) {
 }
 function dateOrNull(input: string) {
   if (!input) return null;
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(input)) throw new Error("Enter a valid date.");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(input)) throw new Error("Enter a valid date.");
   return input;
 }
 
