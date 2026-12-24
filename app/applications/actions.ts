@@ -19,8 +19,8 @@ export type ApplicationInput = {
 const statuses = ["Saved", "Preparing", "Ready to apply", "Submitted", "Acknowledged", "Interview", "Offer", "Rejected", "Withdrawn", "Blocked"];
 const submissionProofStatuses = ["Submitted", "Acknowledged", "Interview", "Offer"];
 const statusEvent: Record<string, string | null> = {
-  "Submitted": "submitted", "Acknowledged": "confirmation_received", "Interview": "interview_scheduled",
-  "Offer": "offer_received", "Rejected": "rejected", "Preparing": "cv_prepared", "Ready to apply": null,
+  "Submitted": "submitted", "Acknowledged": "confirmation_received", "Interview": "note",
+  "Offer": "offer_received", "Rejected": "rejected", "Preparing": "note", "Ready to apply": "note",
 };
 
 export async function saveApplication(input: ApplicationInput) {
