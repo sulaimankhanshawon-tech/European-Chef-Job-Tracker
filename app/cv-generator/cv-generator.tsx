@@ -210,10 +210,10 @@ export default function CvGenerator({ candidateName, currentLocation, jobs, appl
     return kind === "cv" ? cv : letter;
   }
 
-  function makeExport(kind: "cv" | "letter", format: "pdf" | "docx") {
+  async function makeExport(kind: "cv" | "letter", format: "pdf" | "docx"): Promise<Blob> {
     const content = currentContent(kind);
     if (!content.trim()) throw new Error("Generate the AI draft first.");
-    return format === "pdf" ? pdfBlob(content, kind) : docxBlob(content, kind);
+    return format === "pdf" ? pdfBlob(content, kind) : await docxBlob(content, kind);
   }
 
   function fileDetails(kind: "cv" | "letter", format: "pdf" | "docx") {
@@ -222,9 +222,9 @@ export default function CvGenerator({ candidateName, currentLocation, jobs, appl
     return { title, filename, mime: format === "pdf" ? "application/pdf" : "application/vnd.openxmlformats-officedocument.wordprocessingml.document" };
   }
 
-  function downloadExport(kind: "cv" | "letter", format: "pdf" | "docx") {
+  async function downloadExport(kind: "cv" | "letter", format: "pdf" | "docx") {
     try {
-      const blob = makeExport(kind, format);
+      const blob = await makeExport(kind, format);
       const { filename } = fileDetails(kind, format);
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
