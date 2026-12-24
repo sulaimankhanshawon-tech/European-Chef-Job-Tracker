@@ -132,3 +132,55 @@ export async function reviewAgencyVacancy(formData: FormData) {
   revalidatePath("/agencies");
   revalidatePath("/application-centre");
 }
+
+
+export async function addAgencyVacancyToJob(formData: FormData) {
+  const supabase = await createClient();
+  const { data: auth, error: authError } = await supabase.auth.getClaims();
+  const userId = auth?.claims?.sub;
+  if (authError || !userId) redirect("/login");
+  const vacancyId = String(formData.get("vacancy_id") ?? "");
+  if (!vacancyId) throw new Error("Vacancy record is missing.");
+
+  const { data: vacancy, error: vacancyError } = await supabase.from("agency_vacancies")
+    .select("id,agency_id,job_title,employer_name,country,city,job_url,application_url,international_candidate_status,sponsorship_status,sponsorship_evidence,evidence_url,work_permit_cost_coverage,vacancy_status,review_notes")
+    .eq("id", vacancyId).eq("user_id", userId).maybeSingle();
+  if (vacancyError || !vacancy) throw new Error("This agency vacancy was not found in your account.");
+  const { data: agency, error: agencyError } = await supabase.from("recruitment_agencies")
+    .select("agency_name,agency_verification_status").eq("id", vacancy.agency_id).eq("user_id", userId).maybeSingle();
+  if (agencyError || agency?.agency_verification_status !== "Verified") throw new Error("Only vacancies from verified agencies can enter the job tracker.");
+  if (vacancy.vacancy_status !== "Verified match" || vacancy.international_candidate_status !== "Accepted" || vacancy.sponsorship_status !== "Verified" || !vacancy.sponsorship_evidence || !vacancy.evidence_url) {
+    throw new Error("This vacancy is not a fully verified international and employer-permit match. Complete its evidence review first.");
+  }
+  if (vacancy.work_permit_cost_coverage === "Not covered") throw new Error("This vacancy has work-permit costs marked Not covered and cannot be added as a verified match.");
+  const { data: duplicate } = await supabase.from("jobs").select("id").eq("user_id", userId).eq("job_url", vacancy.job_url).maybeSingle();
+  if (duplicate) {
+    revalidatePath("/jobs"); revalidatePath("/applications"); revalidatePath("/agencies");
+    redirect("/jobs?agency_import=duplicate");
+  }
+  const employer = (vacancy.employer_name || agency.agency_name).trim();
+  const { error: insertError } = await supabase.from("jobs").insert({
+    user_id: userId,
+    employer,
+    job_title: vacancy.job_title,
+    country: vacancy.country,
+    city: vacancy.city,
+    job_status: "Open",
+    international_candidates_accepted: true,
+    sponsorship_status: "Verified",
+    sponsorship_evidence: vacancy.sponsorship_evidence,
+    work_permit_cost_coverage: vacancy.work_permit_cost_coverage,
+    evidence_url: vacancy.evidence_url,
+    job_url: vacancy.job_url,
+    application_url: vacancy.application_url,
+    fit_notes: ["Imported from verified agency: " + agency.agency_name, vacancy.review_notes].filter(Boolean).join("\\n"),
+    last_checked: new Date().toISOString().slice(0,10),
+    job_key: vacancy.job_url.toLowerCase().replace("https://","").replace("http://","").replace("www.","").slice(0,500)
+  });
+  if (insertError) {
+    if (insertError.code === "23505") redirect("/jobs?agency_import=duplicate");
+    throw new Error(insertError.message);
+  }
+  revalidatePath("/jobs"); revalidatePath("/applications"); revalidatePath("/agencies");
+  redirect("/jobs?agency_import=added");
+}
