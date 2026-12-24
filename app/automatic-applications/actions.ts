@@ -1,24 +1,27 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
-export async function addPortalConnection(formData: FormData) {
+export async function addPortalConnection(formData: FormData): Promise<void> {
   const supabase = await createClient();
   const { data, error: authError } = await supabase.auth.getClaims();
   const userId = data?.claims?.sub;
-  if (authError || !userId) return { error: "Please sign in again." };
+  if (authError || !userId) redirect("/login");
 
   const displayName = String(formData.get("display_name") || "").trim();
   const providerKey = String(formData.get("provider_key") || "").trim().toLowerCase();
   const portalUrl = String(formData.get("portal_url") || "").trim();
   const notes = String(formData.get("notes") || "").trim();
   if (!displayName || !/^[a-z0-9][a-z0-9_-]{1,60}$/.test(providerKey)) {
-    return { error: "Enter a portal name and a provider key using letters, numbers, hyphens or underscores." };
+    redirect("/automatic-applications?error=Enter%20a%20portal%20name%20and%20valid%20provider%20key");
   }
   let parsed: URL;
-  try { parsed = new URL(portalUrl); } catch { return { error: "Enter a valid portal URL." }; }
-  if (parsed.protocol !== "https:") return { error: "Only HTTPS portal URLs are accepted." };
+  try { parsed = new URL(portalUrl); } catch {
+    redirect("/automatic-applications?error=Enter%20a%20valid%20portal%20URL");
+  }
+  if (parsed.protocol !== "https:") redirect("/automatic-applications?error=Only%20HTTPS%20portal%20URLs%20are%20accepted");
 
   const { error } = await supabase.from("application_portal_connections").upsert({
     user_id: userId,
@@ -30,7 +33,7 @@ export async function addPortalConnection(formData: FormData) {
     notes: notes || null,
     updated_at: new Date().toISOString(),
   }, { onConflict: "user_id,provider_key" });
-  if (error) return { error: error.message };
+  if (error) redirect("/automatic-applications?error=Portal%20could%20not%20be%20saved");
   revalidatePath("/automatic-applications");
-  return { success: "Portal saved. This registers its URL only; it does not sign in or connect an account." };
+  redirect("/automatic-applications?saved=1");
 }
