@@ -18,7 +18,6 @@ export default async function AgencyContactsPage() {
   ]);
   const agencyNames = new Map((agencies ?? []).map(a=>[a.id,a.agency_name]));
   const vacancyNames = new Map((vacancies ?? []).map(v=>[v.id, v.job_title + " · " + (agencyNames.get(v.agency_id) || "Agency")]));
-  const payerSelect = (name:string, label:string) => <label>{label}<select name={name} defaultValue="Not stated">{payers.map(p=><option key={p}>{p}</option>)}</select></label>;
 
   return <main className="shell">
     <header className="topbar"><Link className="brand brand-link" href="/"><span className="brand-mark">EC</span><span>European Chef Tracker</span></Link><div className="top-actions"><Link className="quiet-button" href="/agencies">Agency Directory</Link><Link className="quiet-button" href="/application-centre">AI Application Centre</Link></div></header>
@@ -41,8 +40,9 @@ export default async function AgencyContactsPage() {
               <label>Recruiter response<select name="recruiter_response" defaultValue="No response"><option>No response</option><option>Responded</option><option>Offer received</option><option>Declined</option><option>More information requested</option></select></label>
               <label>International / non-EU applicants<select name="international_candidate_status" defaultValue="Unverified"><option>Unverified</option><option>Accepted</option><option>Not accepted</option></select></label>
               <label>Employer work-permit support<select name="employer_work_permit_support" defaultValue="Unverified"><option>Unverified</option><option>Verified</option><option>Not offered</option></select></label>
-              <label className="wide-field"><span><input type="checkbox" name="employer_confirmed"/> Actual employer identity confirmed</span><input name="employer_name" maxLength={200} placeholder="Actual employer legal / trading name"/></label>
-              <label className="wide-field">Employer contact details<input name="employer_contact" maxLength={300} placeholder="Employer contact name, email or phone"/></label>
+              <label className="wide-field"><span><input type="checkbox" name="employer_confirmed"/> Actual employer identity confirmed</span></label>
+              <label>Actual employer name<input name="employer_name" maxLength={200} placeholder="Employer legal / trading name"/></label>
+              <label>Employer contact details<input name="employer_contact" maxLength={300} placeholder="Employer contact name, email or phone"/></label>
               <label>Work-permit fee paid by<select name="permit_fee_payer" defaultValue="Not stated">{payers.map(p=><option key={p}>{p}</option>)}</select></label>
               <label>Visa fee paid by<select name="visa_fee_payer" defaultValue="Not stated">{payers.map(p=><option key={p}>{p}</option>)}</select></label>
               <label>Travel paid by<select name="travel_fee_payer" defaultValue="Not stated">{payers.map(p=><option key={p}>{p}</option>)}</select></label>
