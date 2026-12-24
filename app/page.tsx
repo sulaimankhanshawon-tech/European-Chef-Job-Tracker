@@ -54,6 +54,10 @@ export default async function DashboardPage() {
       </section>
 
       <section className="panel">
+        <div><p className="eyebrow">FOLLOW-UP REMINDERS</p><h2>Never lose track of recruiter follow-ups</h2><p>Review overdue and upcoming follow-up dates, reschedule reminders and record completed follow-ups in your activity timeline.</p></div>
+        <Link className="primary-link" href="/follow-ups">Open follow-up reminders</Link>
+      </section>
+      <section className="panel">
         <div><p className="eyebrow">CANDIDATE PROFILE</p><h2>Manage your job-search preferences</h2><p>Update your target countries, chef roles and international work-permit requirements.</p></div>
         <Link className="primary-link" href="/profile">Open candidate profile</Link>
       </section>
