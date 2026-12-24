@@ -49,9 +49,20 @@ export async function saveDocument(input: DocumentInput) {
     notes: input.notes.trim() || null,
   });
   if (error) return { error: error.message };
+  let timelineWarning: string | null = null;
+  if (input.application_id && ["Tailored CV", "Cover Letter"].includes(input.document_type)) {
+    const { error: eventError } = await supabase.from("application_events").insert({
+      user_id: userId,
+      application_id: input.application_id,
+      event_type: input.document_type === "Tailored CV" ? "cv_prepared" : "cover_letter_prepared",
+      details: `${input.document_type} saved: ${title}${input.version_label.trim() ? " (" + input.version_label.trim() + ")" : ""}.`,
+    });
+    if (eventError) timelineWarning = " Document saved, but its timeline event could not be recorded: " + eventError.message;
+  }
   revalidatePath("/documents");
   revalidatePath("/applications");
-  return { success: "Document uploaded and saved to your private library." };
+  revalidatePath("/application-timeline");
+  return { success: "Document uploaded and saved to your private library." + (timelineWarning ?? "") };
 }
 
 export async function deleteDocument(id: string) {
