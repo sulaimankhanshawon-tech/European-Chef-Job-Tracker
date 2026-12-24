@@ -31,8 +31,7 @@ export async function addAgency(formData: FormData) {
   const verificationEvidence = validateOptionalHttps(agency_verification_evidence, "Agency verification evidence");
   const { error: insertError } = await supabase.from("recruitment_agencies").upsert({
     user_id: userId, agency_name, country, website_url: website.toString(), careers_url: careers,
-    agency_verification_evidence: verificationEvidence, hospitality_focus: hospitality_focus || null,
-    agency_verification_status: "Unverified"
+    agency_verification_evidence: verificationEvidence, hospitality_focus: hospitality_focus || null
   }, { onConflict: "user_id,website_url" });
   if (insertError) throw new Error(insertError.message);
   revalidatePath("/agencies");
