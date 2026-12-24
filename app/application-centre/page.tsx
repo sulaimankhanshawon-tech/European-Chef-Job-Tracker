@@ -16,7 +16,7 @@ export default async function ApplicationCentrePage() {
       <section className="page-heading">
         <p className="eyebrow">AUTOMATION WORKSPACE</p>
         <h1>AI Application Centre</h1>
-        <p className="subheading">Two routes for finding suitable European chef vacancies and managing applications. Both use your strict international-candidate and verified work-permit sponsorship requirements.</p>
+        <p className="subheading">Two routes for finding chef vacancies that match your CV. Channel A keeps the direct-employer sponsorship filter; Channel B verifies recruitment agencies separately from each vacancy's work-permit eligibility.</p>
       </section>
       <section className="application-channel-grid">
         <article className="application-channel-card">
@@ -27,7 +27,7 @@ export default async function ApplicationCentrePage() {
           <ul>
             <li>Connect supported portal accounts without sharing passwords in this dashboard.</li>
             <li>Match vacancies against your chef roles, target countries and CV.</li>
-            <li>Check international eligibility and employer work-permit evidence.</li>
+            <li>Keep the strict international-candidate and employer work-permit sponsorship requirements.</li>
             <li>Submit only where the portal permits automation and all required details are verified.</li>
           </ul>
           <div className="channel-status"><span className="status-dot" /> Not connected yet</div>
@@ -37,19 +37,20 @@ export default async function ApplicationCentrePage() {
           <div className="channel-icon">B</div>
           <p className="eyebrow">EUROPE-WIDE RECRUITMENT AGENCIES</p>
           <h2>Channel B — European Agencies</h2>
-          <p>Discover recruitment agencies across your nine target countries, inspect their official websites and job portals, and find suitable chef vacancies that accept international applicants.</p>
+          <p>Find genuine, verified recruitment agencies across your nine target countries, then search their cook and chef vacancies that match your CV.</p>
           <ul>
-            <li>Build a directory of European hospitality recruitment agencies.</li>
-            <li>Search agency websites and candidate registration portals for relevant roles.</li>
-            <li>Verify whether the agency or employer supports non-EU work permits.</li>
-            <li>Prepare and submit applications through permitted agency forms, then track confirmations.</li>
+            <li>Approve only legitimate agencies with official identity and evidence of real recruitment activity.</li>
+            <li>Search Cook, Chef de Partie, Appetizer Chef, Junior Sous Chef and suitable small-restaurant Sous Chef roles.</li>
+            <li>Compare each vacancy with your 10+ years of kitchen experience and cuisine background.</li>
+            <li>Check international eligibility and employer work-permit support separately for every vacancy.</li>
+            <li>The agency itself does not need to sponsor visas; employer sponsorship is a separate vacancy-level check.</li>
           </ul>
-          <div className="channel-status"><span className="status-dot" /> Agency discovery not started</div>
-          <p className="channel-footnote">Agency discovery and application workflows are not active yet. An agency is not treated as a sponsor unless the employer's support is evidenced.</p>
+          <div className="channel-status"><span className="status-dot" /> Agency verification and discovery not active yet</div>
+          <p className="channel-footnote">Only verified agencies will enter the approved discovery list. Unverified agencies and non-matching vacancies will not be treated as approved leads.</p>
         </article>
       </section>
       <section className="panel">
-        <div><p className="eyebrow">CHANNEL B WORKSPACE</p><h2>European Agency Directory</h2><p>Save official recruitment agencies across your target countries, then review chef vacancies and verify international hiring and work-permit evidence.</p></div>
+        <div><p className="eyebrow">CHANNEL B WORKSPACE</p><h2>European Agency Directory</h2><p>Verify genuine recruiters, review CV-matched cook and chef vacancies, and assess each employer's international hiring and work-permit evidence separately.</p></div>
         <Link className="primary-link" href="/agencies">Open agency directory</Link>
       </section>
       <section className="panel application-safety-panel">
@@ -63,7 +64,7 @@ export default async function ApplicationCentrePage() {
         <div><p className="eyebrow">SHARED TRACKING</p><h2>One application history for both channels</h2><p>Applications from connected portals and recruitment agencies will be tracked together, with source, employer, vacancy link, status and submission confirmation. Duplicate employer/vacancy applications should be flagged.</p></div>
         <Link className="primary-link" href="/applications">Open application tracker</Link>
       </section>
-      <footer>AI Application Centre · Channel A: personal portals · Channel B: European agencies</footer>
+      <footer>AI Application Centre · Channel A: personal portals · Channel B: verified European agencies</footer>
     </main>
   );
 }
