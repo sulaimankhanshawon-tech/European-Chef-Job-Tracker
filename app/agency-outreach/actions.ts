@@ -51,7 +51,7 @@ export async function updateAgencyOutreachMessage(formData: FormData) {
   const sentAt = dateOrNull(value(formData,"sent_at",10));
   const replyAt = dateOrNull(value(formData,"reply_received_at",10));
   const followUp = dateOrNull(value(formData,"follow_up_date",10));
-  if (status !== "Draft" && !sentAt) throw new Error("Add the date you actually sent the message.");
+  if (["Sent","Reply received","Follow-up needed"].includes(status) && !sentAt) throw new Error("Add the date you actually sent the message.");
   if (status === "Reply received" && !replyAt) throw new Error("Add the date the reply arrived.");
 
   const { error } = await supabase.from("agency_outreach_messages").update({
