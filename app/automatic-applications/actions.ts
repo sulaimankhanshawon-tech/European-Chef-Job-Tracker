@@ -37,3 +37,42 @@ export async function addPortalConnection(formData: FormData): Promise<void> {
   revalidatePath("/automatic-applications");
   redirect("/automatic-applications?saved=1");
 }
+
+export async function enableStandingAuthorization(formData: FormData): Promise<void> {
+  const supabase = await createClient();
+  const { data, error: authError } = await supabase.auth.getClaims();
+  const userId = data?.claims?.sub;
+  if (authError || !userId) redirect("/login");
+
+  if (formData.get("standing_authorization") !== "yes") {
+    redirect("/automatic-applications?error=Confirm%20the%20standing%20authorization%20checkbox");
+  }
+
+  const now = new Date().toISOString();
+  const { error } = await supabase.from("application_submission_policies").upsert({
+    user_id: userId,
+    enabled: true,
+    authorization_version: "2026-12-25-v1",
+    authorized_at: now,
+    revoked_at: null,
+    updated_at: now,
+  }, { onConflict: "user_id" });
+  if (error) redirect("/automatic-applications?error=Standing%20authorization%20could%20not%20be%20saved");
+  revalidatePath("/automatic-applications");
+  redirect("/automatic-applications?authorization=enabled");
+}
+
+export async function revokeStandingAuthorization(): Promise<void> {
+  const supabase = await createClient();
+  const { data, error: authError } = await supabase.auth.getClaims();
+  const userId = data?.claims?.sub;
+  if (authError || !userId) redirect("/login");
+
+  const now = new Date().toISOString();
+  const { error } = await supabase.from("application_submission_policies")
+    .update({ enabled: false, revoked_at: now, updated_at: now })
+    .eq("user_id", userId);
+  if (error) redirect("/automatic-applications?error=Authorization%20could%20not%20be%20revoked");
+  revalidatePath("/automatic-applications");
+  redirect("/automatic-applications?authorization=revoked");
+}
