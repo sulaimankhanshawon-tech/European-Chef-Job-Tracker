@@ -24,7 +24,7 @@ export async function updateFollowUp(input: { application_id: string; next_follo
       .eq("id", application.id).eq("user_id", userId);
     if (error) return { error: error.message };
   } else {
-    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(input.next_follow_up)) return { error: "Choose a valid follow-up date." };
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(input.next_follow_up)) return { error: "Choose a valid follow-up date." };
     const parsed = new Date(input.next_follow_up + "T12:00:00Z");
     if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== input.next_follow_up) return { error: "Choose a valid follow-up date." };
     const { error } = await supabase.from("applications").update({ next_follow_up: input.next_follow_up })
