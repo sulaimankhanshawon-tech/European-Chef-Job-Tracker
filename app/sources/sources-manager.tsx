@@ -3,6 +3,7 @@
 import { useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { deleteSource, saveSource, setSourceActive } from "./actions";
+import { createClient } from "@/lib/supabase/client";
 
 const countries = ["Ireland", "Croatia", "Poland", "Slovenia", "Austria", "Switzerland", "Liechtenstein", "Hungary", "Germany"];
 type Source = { id: string; source_name: string; country: string; feed_url: string; source_type: string; is_active: boolean; last_checked_at: string | null; last_check_status: string; last_check_message: string | null };
@@ -14,6 +15,7 @@ export default function SourcesManager({ sources, findings }: { sources: Source[
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState("");
   const [pending, startTransition] = useTransition();
+  const [checking, setChecking] = useState(false);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setMessage("");
@@ -36,7 +38,7 @@ export default function SourcesManager({ sources, findings }: { sources: Source[
       <div><strong>{sources.length}</strong><span>Registered feeds</span></div>
       <div><strong>{sources.filter((s) => s.is_active).length}</strong><span>Active feeds</span></div>
       <div><strong>{findings.length}</strong><span>Collected candidates</span></div>
-      <button className="primary-button" type="button" onClick={() => { setOpen(!open); setMessage(""); }}>+ Add source</button>
+      <button className="primary-button" type="button" disabled={checking || pending || sources.filter((s) => s.is_active).length === 0} onClick={async () => { setChecking(true); setMessage(""); try { const supabase = createClient(); const { data, error } = await supabase.functions.invoke("check-job-feeds", { body: {} }); if (error) throw error; setMessage(data?.message ?? "Feed check finished."); router.refresh(); } catch (e) { setMessage(e instanceof Error ? e.message : "Feed check failed."); } finally { setChecking(false); } }}>{checking ? "Checking feeds..." : "Check feeds now"}</button><button className="primary-button" type="button" onClick={() => { setOpen(!open); setMessage(""); }}>+ Add source</button>
     </section>
     {message && <p className="jobs-feedback" role="status">{message}</p>}
     {open && <form className="job-editor" onSubmit={submit}>
@@ -51,7 +53,7 @@ export default function SourcesManager({ sources, findings }: { sources: Source[
     </form>}
     <section className="source-section">
       <div className="source-section-heading"><div><p className="eyebrow">YOUR SOURCES</p><h2>Registered feeds</h2></div></div>
-      {sources.length === 0 ? <div className="empty-state"><h2>No feeds registered</h2><p>Add a public RSS or Atom feed from an employer or reputable job board. The automated feed checker has not been activated yet.</p></div> :
+      {sources.length === 0 ? <div className="empty-state"><h2>No feeds registered</h2><p>Add a public RSS or Atom feed from an employer or reputable job board. Add a feed and select “Check feeds now” to collect vacancy entries.</p></div> :
         <div className="jobs-list">{sources.map((source) => <article className="job-card" key={source.id}>
           <div className="job-card-head"><div><p className="job-location">{source.country} · {source.source_type.toUpperCase()}</p><h2>{source.source_name}</h2><p className="job-employer">{source.feed_url}</p></div><span className={source.is_active ? "tag tag-verified" : "tag"}>{source.is_active ? "Active" : "Paused"}</span></div>
           <div className="job-meta"><span>Last check: {source.last_checked_at ? new Date(source.last_checked_at).toLocaleString() : "Not checked"}</span><span>Status: {source.last_check_status}</span>{source.last_check_message && <span>{source.last_check_message}</span>}</div>
@@ -60,7 +62,7 @@ export default function SourcesManager({ sources, findings }: { sources: Source[
     </section>
     <section className="source-section">
       <div className="source-section-heading"><div><p className="eyebrow">DISCOVERY QUEUE</p><h2>Vacancy candidates</h2></div></div>
-      {findings.length === 0 ? <div className="empty-state"><h2>No candidates collected yet</h2><p>Once a feed-check service is enabled and active feeds are registered, matching vacancy entries will appear here for review.</p></div> :
+      {findings.length === 0 ? <div className="empty-state"><h2>No candidates collected yet</h2><p>Run “Check feeds now” after registering an active feed. Collected entries remain unverified until employer evidence is reviewed.</p></div> :
         <div className="jobs-list">{findings.map((item) => <article className="job-card" key={item.id}>
           <div className="job-card-head"><div><p className="job-location">{item.role_match ? "Target-role keyword match" : "Role not confirmed"}</p><h2>{item.title}</h2><p className="job-employer">First seen: {new Date(item.first_seen_at).toLocaleString()}</p></div><span className="tag">{item.sponsorship_status}</span></div>
           {item.summary && <p className="fit-notes">{item.summary}</p>}
