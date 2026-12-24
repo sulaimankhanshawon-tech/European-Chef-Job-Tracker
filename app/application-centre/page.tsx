@@ -11,7 +11,7 @@ export default async function ApplicationCentrePage() {
     <main className="shell">
       <header className="topbar">
         <Link className="brand brand-link" href="/"><span className="brand-mark">EC</span><span>European Chef Tracker</span></Link>
-        <div className="top-actions"><Link className="quiet-button" href="/agency-outreach">Agency Outreach</Link><Link className="quiet-button" href="/applications">Applications</Link><Link className="quiet-button" href="/">Dashboard</Link></div>
+        <div className="top-actions"><Link className="quiet-button" href="/agency-outreach">Agency Outreach</Link><Link className="quiet-button" href="/applications">Applications</Link><Link className="quiet-button" href="/readiness">Readiness</Link><Link className="quiet-button" href="/">Dashboard</Link></div>
       </header>
       <section className="page-heading">
         <p className="eyebrow">AUTOMATION WORKSPACE</p>
@@ -53,7 +53,7 @@ export default async function ApplicationCentrePage() {
         <div><p className="eyebrow">CHANNEL B WORKSPACE</p><h2>European Agency Directory</h2><p>Verify genuine recruiters, review CV-matched cook and chef vacancies, and assess each employer's international hiring and work-permit evidence separately.</p></div>
         <Link className="primary-link" href="/agencies">Open agency directory</Link>
       </section>
-      <section className="panel application-safety-panel">
+      <section className="panel"><div><p className="eyebrow">PRE-SUBMISSION CHECK</p><h2>Application readiness</h2><p>Check your profile, master CV, vacancy-specific CV, cover letter and employer eligibility evidence before preparing to submit.</p></div><Link className="primary-link" href="/readiness">Open readiness checklist</Link></section>\n      <section className="panel application-safety-panel">
         <div>
           <p className="eyebrow">APPLICATION SAFETY & ACCURACY</p>
           <h2>You stay in control of every submission</h2>
