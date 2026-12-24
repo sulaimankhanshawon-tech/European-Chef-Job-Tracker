@@ -18,12 +18,38 @@ export default async function AgencyContactsPage() {
   ]);
   const agencyNames = new Map((agencies ?? []).map(a=>[a.id,a.agency_name]));
   const vacancyNames = new Map((vacancies ?? []).map(v=>[v.id, v.job_title + " · " + (agencyNames.get(v.agency_id) || "Agency")]));
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Riyadh", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  const dayNumber = (value:string) => Math.floor(Date.parse(value + "T00:00:00Z") / 86400000);
+  const todayNumber = dayNumber(today);
+  const datedContacts = (contacts ?? []).filter(c=>c.next_follow_up_date);
+  const overdueContacts = datedContacts.filter(c=>dayNumber(c.next_follow_up_date) < todayNumber);
+  const dueTodayContacts = datedContacts.filter(c=>dayNumber(c.next_follow_up_date) === todayNumber);
+  const upcomingContacts = datedContacts.filter(c=>dayNumber(c.next_follow_up_date) > todayNumber && dayNumber(c.next_follow_up_date) <= todayNumber + 7);
+  const noDateContacts = (contacts ?? []).filter(c=>!c.next_follow_up_date);
+  const followUpGroups = [
+    { title: "Overdue", hint: "Follow-up date has passed", items: overdueContacts, tone: "overdue" },
+    { title: "Due today", hint: "Contact needs attention today", items: dueTodayContacts, tone: "today" },
+    { title: "Upcoming · next 7 days", hint: "Prepare the next follow-up", items: upcomingContacts, tone: "upcoming" },
+    { title: "No date set", hint: "Add a follow-up date when appropriate", items: noDateContacts, tone: "undated" }
+  ];
 
   return <main className="shell">
     <header className="topbar"><Link className="brand brand-link" href="/"><span className="brand-mark">EC</span><span>European Chef Tracker</span></Link><div className="top-actions"><Link className="quiet-button" href="/agencies">Agency Directory</Link><Link className="quiet-button" href="/application-centre">AI Application Centre</Link></div></header>
     <section className="page-heading"><p className="eyebrow">CHANNEL B / FOLLOW-UP</p><h1>Agency Contact & Employer Confirmation</h1><p className="subheading">Log each recruiter conversation, identify the actual employer, and record written answers about non-EU eligibility, permits and costs.</p></section>
     {(vacancyError || contactError) && <section className="panel error-panel"><h2>Could not load contact records</h2><p>{vacancyError?.message ?? contactError?.message}</p></section>}
-    <section className="stats"><article className="stat-card"><span>Vacancies to follow up</span><strong>{vacancies?.length ?? 0}</strong><small>Saved agency vacancy records</small></article><article className="stat-card"><span>Contact records</span><strong>{contacts?.length ?? 0}</strong><small>Recruiter and employer interactions</small></article><article className="stat-card"><span>Next follow-ups scheduled</span><strong>{(contacts ?? []).filter(c=>c.next_follow_up_date && c.next_follow_up_date >= new Date().toISOString().slice(0,10)).length}</strong><small>Dates recorded in the tracker</small></article></section>
+    <section className="stats"><article className="stat-card"><span>Overdue follow-ups</span><strong>{overdueContacts.length}</strong><small>Past their scheduled date</small></article><article className="stat-card"><span>Due today</span><strong>{dueTodayContacts.length}</strong><small>Need attention today</small></article><article className="stat-card"><span>Upcoming · 7 days</span><strong>{upcomingContacts.length}</strong><small>Scheduled ahead</small></article><article className="stat-card"><span>No date set</span><strong>{noDateContacts.length}</strong><small>Contacts without a reminder</small></article></section>
+
+    <section className="source-section"><div className="source-section-heading"><div><p className="eyebrow">REMINDER CENTRE</p><h2>Recruiter follow-ups</h2><p className="subheading">Today in Saudi Arabia: {today}. Upcoming reminders cover the next seven days.</p></div></div>
+      <div className="jobs-list">{followUpGroups.map(group=><article className="job-card" key={group.title}>
+        <div className="job-card-head"><div><h2>{group.title} <span className="tag">{group.items.length}</span></h2><p className="job-employer">{group.hint}</p></div></div>
+        {!group.items.length ? <p className="empty-hint">Nothing in this group.</p> : <div className="jobs-list">{group.items.map(contact=><div className="job-meta" key={contact.id}>
+          <strong>{vacancyNames.get(contact.agency_vacancy_id) || "Agency vacancy"}</strong>
+          <span>{contact.contact_person || "Recruiter not named"}</span>
+          <span>{contact.next_follow_up_date || "No date"}</span>
+          <span>{contact.recruiter_response}</span>
+        </div>)}</div>}
+      </article>)}</div>
+    </section>
 
     <section className="source-section"><div className="source-section-heading"><div><p className="eyebrow">RECORD A CONTACT</p><h2>Agency vacancy follow-up log</h2></div></div>
       {!vacancies?.length ? <div className="empty-state"><h2>No agency vacancies to follow up</h2><p>Add a vacancy under the Agency Directory first.</p><Link className="quiet-button" href="/agencies">Open Agency Directory</Link></div> :
