@@ -33,6 +33,7 @@ export default async function CvGeneratorPage() {
         currentLocation={profile?.current_location?.trim() || "Jeddah, Saudi Arabia"}
         jobs={jobs ?? []}
         applications={applications ?? []}
+        aiConfigured={Boolean(process.env.OPENAI_API_KEY)}
       />
       <footer>Draft generator only · No application is submitted · Files are saved privately to your account</footer>
     </main>
