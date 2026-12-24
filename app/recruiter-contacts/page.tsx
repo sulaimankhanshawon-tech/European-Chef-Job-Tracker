@@ -23,7 +23,7 @@ export default async function RecruiterContactsPage() {
   const day = (d:string) => Math.floor(Date.parse(d+"T00:00:00Z")/86400000);
   const due = (contacts ?? []).filter(c=>c.next_follow_up_date && day(c.next_follow_up_date)<=day(today) && !["Closed","Not interested"].includes(c.contact_status));
   const replies = (events ?? []).filter(e=>e.event_type==="Reply received").length;
-  const eventMap = new Map<string,typeof events>();
+  const eventMap = new Map<string,NonNullable<typeof events>>();
   for (const e of events ?? []) eventMap.set(e.recruiter_contact_id,[...(eventMap.get(e.recruiter_contact_id) ?? []),e]);
   const methods = ["Email","Phone","LinkedIn","Website form","Other"];
   const eventTypes = ["Contact made","Email sent","Call made","Message sent","Reply received","Follow-up scheduled","Follow-up completed","Meeting","Note"];
