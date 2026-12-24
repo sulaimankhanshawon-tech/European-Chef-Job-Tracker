@@ -17,6 +17,7 @@ export type ApplicationInput = {
 };
 
 const statuses = ["Saved", "Preparing", "Ready to apply", "Submitted", "Acknowledged", "Interview", "Offer", "Rejected", "Withdrawn", "Blocked"];
+const submissionProofStatuses = ["Submitted", "Acknowledged", "Interview", "Offer"];
 
 export async function saveApplication(input: ApplicationInput) {
   const supabase = await createClient();
@@ -25,8 +26,14 @@ export async function saveApplication(input: ApplicationInput) {
   if (authError || !userId) return { error: "Your session has expired. Please sign in again." };
   if (!input.job_id) return { error: "Choose a vacancy first." };
   if (!statuses.includes(input.status)) return { error: "Choose a valid application status." };
-  if (input.status === "Submitted" && !input.date_submitted) {
-    return { error: "Add the actual submission date before marking an application as submitted." };
+
+  if (submissionProofStatuses.includes(input.status)) {
+    if (!input.date_submitted) {
+      return { error: "A confirmed submission date is required for this status." };
+    }
+    if (!input.confirmation_reference.trim()) {
+      return { error: "Add the employer or portal confirmation reference (or a brief description of the confirmation email) before recording this as submitted." };
+    }
   }
 
   const { data: job, error: jobError } = await supabase.from("jobs")
@@ -56,6 +63,7 @@ export async function saveApplication(input: ApplicationInput) {
   }
   if (!result.data) return { error: "This application record was not found in your account." };
   revalidatePath("/applications");
+  revalidatePath("/readiness");
   revalidatePath("/");
   return { success: input.id ? "Application record updated." : "Application record created." };
 }
