@@ -50,6 +50,9 @@ export default async function ApplicationCentrePage() {
         </article>
       </section>
       <section className="panel">
+        <div><p className="eyebrow">DOCUMENT PREPARATION</p><h2>CV & Cover Letter Generator</h2><p>Create editable drafts tailored to a saved vacancy and country, using confirmed CV facts. Review and save them to your private document library.</p></div><Link className="primary-link" href="/cv-generator">Open document generator</Link>
+      </section>
+      <section className="panel">
         <div><p className="eyebrow">CHANNEL B WORKSPACE</p><h2>European Agency Directory</h2><p>Verify genuine recruiters, review CV-matched cook and chef vacancies, and assess each employer's international hiring and work-permit evidence separately.</p></div>
         <Link className="primary-link" href="/agencies">Open agency directory</Link>
       </section>
