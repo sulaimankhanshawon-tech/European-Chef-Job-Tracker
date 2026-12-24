@@ -48,6 +48,10 @@ export default async function ApplicationCentrePage() {
           <p className="channel-footnote">Agency discovery and application workflows are not active yet. An agency is not treated as a sponsor unless the employer's support is evidenced.</p>
         </article>
       </section>
+      <section className="panel">
+        <div><p className="eyebrow">CHANNEL B WORKSPACE</p><h2>European Agency Directory</h2><p>Save official recruitment agencies across your target countries, then review chef vacancies and verify international hiring and work-permit evidence.</p></div>
+        <Link className="primary-link" href="/agencies">Open agency directory</Link>
+      </section>
       <section className="panel application-safety-panel">
         <div>
           <p className="eyebrow">APPLICATION SAFETY & ACCURACY</p>
