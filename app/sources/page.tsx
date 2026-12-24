@@ -34,7 +34,7 @@ export default async function SourcesPage() {
           <li>CAPTCHA, login walls, blocked pages and unclear requirements are not bypassed.</li>
         </ul>
       </section>
-      <footer>Private source list · RSS/Atom feeds only · Monitoring service activation is a separate setup step</footer>
+      <footer>Private source list · RSS/Atom feeds only · Manual feed checks available · sponsorship verification remains manual</footer>
     </main>
   );
 }
