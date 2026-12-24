@@ -85,7 +85,7 @@ export async function addRecruiterContactEvent(fd: FormData) {
   if (contactError || !contact) throw new Error("Recruiter contact not found in your account.");
   const nextDate = dateOrNull(value(fd,"next_follow_up_date",10));
   const eventDate = value(fd,"event_at",30);
-  const at = eventDate ? new Date(eventDate) : new Date();
+  const at = eventDate ? new Date(eventDate + ":00+03:00") : new Date();
   if (Number.isNaN(at.getTime())) throw new Error("Enter a valid interaction date.");
   const {error} = await supabase.from("recruiter_contact_events").insert({
     user_id:userId,recruiter_contact_id:contactId,event_type:type,event_at:at.toISOString(),
