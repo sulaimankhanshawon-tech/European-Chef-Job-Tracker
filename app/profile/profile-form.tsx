@@ -4,7 +4,7 @@ import { useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { saveCandidateProfile, type CandidateProfileInput } from "./actions";
 
-const countries = ["Ireland", "Croatia", "Poland", "Slovenia", "Austria", "Switzerland", "Liechtenstein", "Hungary", "Germany"];
+const countries = ["Ireland", "Croatia", "Poland", "Slovenia", "Austria", "Switzerland", "Malta", "Romania", "Hungary", "Germany"];
 const roles = ["Junior Sous Chef", "Chef de Partie", "Appetizer Chef", "Sous Chef (small restaurant)"];
 
 export default function CandidateProfileForm({ initial }: { initial: CandidateProfileInput }) {
