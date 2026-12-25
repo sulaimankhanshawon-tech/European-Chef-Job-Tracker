@@ -51,7 +51,7 @@ function docxBlob(content: string, kind: "cv" | "letter") {
     }
     if (/^[•*-]\s/.test(line)) {
       return new Paragraph({
-        bullet: { indent: 360 },
+        bullet: { level: 0 },
         spacing: { after: 65 },
         children: [new TextRun({ text: line.replace(/^[•*-]\s*/, ""), size: 21, font: "Aptos" })],
       });
@@ -246,7 +246,7 @@ export default function CvGenerator({ candidateName, currentLocation, jobs, appl
     setMessage("");
     let uploadedPath = "";
     try {
-      const blob = makeExport(kind, format);
+      const blob = await makeExport(kind, format);
       const { data: auth, error: authError } = await createClient().auth.getUser();
       if (authError || !auth.user) { setMessage("Your session has expired. Please sign in again."); return; }
       const details = fileDetails(kind, format);
