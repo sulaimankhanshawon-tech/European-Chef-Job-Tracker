@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 
-const countries = ["Ireland", "Croatia", "Poland", "Slovenia", "Austria", "Switzerland", "Liechtenstein", "Hungary", "Germany"];
+const countries = ["Ireland", "Croatia", "Poland", "Slovenia", "Austria", "Switzerland", "Malta", "Romania", "Hungary", "Germany"];
 const rolePatterns = [/junior sous chef/i, /chef de partie/i, /appetizer chef/i, /sous chef/i, /entremetier/i, /garde.?manger/i];
 
 type ImportJob = {
