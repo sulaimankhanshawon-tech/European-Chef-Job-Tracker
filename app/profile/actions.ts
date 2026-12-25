@@ -12,7 +12,7 @@ export type CandidateProfileInput = {
   requires_work_permit_sponsorship: boolean;
 };
 
-const countries = ["Ireland", "Croatia", "Poland", "Slovenia", "Austria", "Switzerland", "Liechtenstein", "Hungary", "Germany"];
+const countries = ["Ireland", "Croatia", "Poland", "Slovenia", "Austria", "Switzerland", "Malta", "Romania", "Hungary", "Germany"];
 const roles = ["Junior Sous Chef", "Chef de Partie", "Appetizer Chef", "Sous Chef (small restaurant)"];
 
 export async function saveCandidateProfile(input: CandidateProfileInput) {
