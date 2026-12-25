@@ -4,10 +4,10 @@ A private, personal job-search and application dashboard for international chef 
 
 ## Current scope
 
-- Target countries: Ireland, Croatia, Poland, Slovenia, Austria, Switzerland, Liechtenstein, Hungary, Germany.
+- Target countries: Ireland, Croatia, Poland, Slovenia, Austria, Switzerland, Malta, Romania, Hungary, Germany.
 - Target roles: Junior Sous Chef, Chef de Partie, Appetizer Chef, and Sous Chef roles at small restaurants; genuine equivalent station titles only when duties match.
 - Hard eligibility gate: the employer must explicitly accept international/non-EU applicants and provide verifiable work-permit sponsorship/support. Jobs requiring an existing EU/EEA/local work permit are excluded.
-- Work-permit cost coverage is tracked separately as fully covered, partially covered, not stated, or not covered.
+- Work-permit cost coverage is tracked separately as fully covered, partially covered, not stated, or not covered. Channel A direct-employer vacancies require employer eligibility and support evidence. Channel B requires a legitimate agency with an official site and real recruitment activity; the employer's sponsorship is verified separately for each vacancy.
 - Applications are only marked submitted after a real submission confirmation.
 
 ## Architecture
