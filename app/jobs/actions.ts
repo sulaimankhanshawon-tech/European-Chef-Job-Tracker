@@ -23,7 +23,7 @@ export type JobInput = {
   fit_notes: string;
 };
 
-const countries = ["Ireland", "Croatia", "Poland", "Slovenia", "Austria", "Switzerland", "Liechtenstein", "Hungary", "Germany"];
+const countries = ["Ireland", "Croatia", "Poland", "Slovenia", "Austria", "Switzerland", "Malta", "Romania", "Hungary", "Germany"];
 const jobStatuses = ["Open", "Closed", "Expired", "On hold", "Rejected", "Not suitable"];
 const sponsorshipStatuses = ["Verified", "Partial", "Unverified", "Not offered", "Existing permit required"];
 const permitCoverage = ["Fully covered", "Partially covered", "Not stated", "Not covered"];
