@@ -95,7 +95,7 @@ export async function saveCandidateApplicationProfile(formData: FormData): Promi
   const availability = String(formData.get("availability") || "").trim();
 
   if (!fullName || fullName.length > 160) redirect("/automatic-applications?profile_error=Enter%20your%20full%20name");
-  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) redirect("/automatic-applications?profile_error=Enter%20a%20valid%20email");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) redirect("/automatic-applications?profile_error=Enter%20a%20valid%20email");
   if (!currentCountry || currentCountry.length > 100) redirect("/automatic-applications?profile_error=Enter%20your%20current%20country");
   if (phone.length > 40 || whatsapp.length > 40 || nationality.length > 100 || salary.length > 100 || availability.length > 100) {
     redirect("/automatic-applications?profile_error=Please%20check%20the%20length%20of%20your%20details");
