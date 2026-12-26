@@ -29,12 +29,13 @@ export default async function AutomaticApplicationsPage() {
     </section>
     <section className="panel application-safety-panel">
       <div><p className="eyebrow">CURRENT CAPABILITY</p><h2>Application policy and secure queue</h2>
-      <p>The standing policy is stored separately from portal connections. Portal registration saves the public URL only; it does not connect your account. Live account connection, vacancy-to-portal execution and browser submission still require supported integrations to be connected and tested.</p></div>
+      <p>Browser-assisted application preparation is now available for eligible saved vacancies in Channel A and for Channel B vacancies added from verified agencies to the shared Job Tracker. The engine checks your standing authorization and vacancy evidence, inspects the employer form, fills only supported facts and records blockers. It stops before final submission; portal sign-in, CV upload and any personal/legal declarations must be verified separately.</p></div>
     </section>
     <section className="panel">
       <p className="eyebrow">STANDING AUTHORIZATION</p><h2>Routine applications without per-job approval</h2>
       {authorization?.enabled ? <>
-        <p><strong>Enabled.</strong> Routine applications may proceed under the saved criteria without a separate approval for each vacancy, once the execution integrations are operational.</p>
+        <p><strong>Enabled.</strong> Routine preparation is authorized within the saved criteria without separate approval for each vacancy. Final submission remains gated by the employer portal, required documents, accurate personal answers and legally required consent.</p>
+        <p><small>Countries: Ireland, Croatia, Poland, Slovenia, Austria, Switzerland, Liechtenstein, Malta, Romania, Hungary and Germany.</small></p>
         <p><small>Authorized: {authorization.authorized_at ? new Date(authorization.authorized_at).toLocaleString() : "Recorded"}</small></p>
         <form action={revokeStandingAuthorization}><button className="quiet-button" type="submit">Revoke standing authorization</button></form>
       </> : <>
