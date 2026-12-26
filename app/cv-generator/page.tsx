@@ -3,7 +3,8 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import CvGenerator from "./cv-generator";
 
-export default async function CvGeneratorPage() {
+export default async function CvGeneratorPage({ searchParams }: { searchParams: Promise<{ job?: string; application?: string }> }) {
+  const params = await searchParams;
   const supabase = await createClient();
   const { data: auth, error } = await supabase.auth.getClaims();
   const userId = auth?.claims?.sub;
@@ -34,6 +35,8 @@ export default async function CvGeneratorPage() {
         jobs={jobs ?? []}
         applications={applications ?? []}
         aiConfigured={Boolean(process.env.OPENAI_API_KEY)}
+        initialJobId={params.job ?? ""}
+        initialApplicationId={params.application ?? ""}
       />
       <footer>Draft generator only · No application is submitted · Files are saved privately to your account</footer>
     </main>
