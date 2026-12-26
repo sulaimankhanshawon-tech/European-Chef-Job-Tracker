@@ -77,3 +77,40 @@ export async function revokeStandingAuthorization(): Promise<void> {
   revalidatePath("/automatic-applications");
   redirect("/automatic-applications?authorization=revoked");
 }
+
+
+export async function saveCandidateApplicationProfile(formData: FormData): Promise<void> {
+  const supabase = await createClient();
+  const { data: auth, error: authError } = await supabase.auth.getClaims();
+  const userId = auth?.claims?.sub;
+  if (authError || !userId) redirect("/login");
+
+  const fullName = String(formData.get("full_name") || "").trim();
+  const email = String(formData.get("email") || "").trim();
+  const phone = String(formData.get("phone") || "").trim();
+  const nationality = String(formData.get("nationality") || "").trim();
+  const currentCountry = String(formData.get("current_country") || "").trim();
+  const whatsapp = String(formData.get("whatsapp_number") || "").trim();
+  const salary = String(formData.get("salary_expectation") || "").trim();
+  const availability = String(formData.get("availability") || "").trim();
+
+  if (!fullName || fullName.length > 160) redirect("/automatic-applications?profile_error=Enter%20your%20full%20name");
+  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) redirect("/automatic-applications?profile_error=Enter%20a%20valid%20email");
+  if (!currentCountry || currentCountry.length > 100) redirect("/automatic-applications?profile_error=Enter%20your%20current%20country");
+  if (phone.length > 40 || whatsapp.length > 40 || nationality.length > 100 || salary.length > 100 || availability.length > 100) {
+    redirect("/automatic-applications?profile_error=Please%20check%20the%20length%20of%20your%20details");
+  }
+
+  const { error } = await supabase.from("candidate_application_profiles").upsert({
+    user_id: userId, full_name: fullName, email, phone: phone || null,
+    nationality: nationality || null, current_country: currentCountry,
+    whatsapp_number: whatsapp || null,
+    work_authorization_status: "Requires employer work-permit sponsorship",
+    salary_expectation: salary || null, availability: availability || null,
+    updated_at: new Date().toISOString(),
+  }, { onConflict: "user_id" });
+  if (error) redirect("/automatic-applications?profile_error=Could%20not%20save%20your%20candidate%20profile");
+  revalidatePath("/automatic-applications");
+  revalidatePath("/application-centre");
+  redirect("/automatic-applications?profile_saved=1");
+}
