@@ -45,14 +45,6 @@ export async function POST(request: NextRequest) {
   }
 
   const roleText = [job.job_title, job.requirements, job.fit_notes].filter(Boolean).join(" ").toLowerCase();
-  const directRoleMatch = /junior\\s+sous\\s+chef|chef\\s+de\\s+partie|appetizer\\s+chef/.test(roleText);
-  const sousChefMatch = /sous\\s+chef/.test(roleText) && /small restaurant|small kitchen|independent restaurant|boutique restaurant/.test(roleText);
-  const gardeMangerMatch = /entremetier|garde\\s+manger/.test(roleText) && /appetizer|salad|cold kitchen|cold section|starter/.test(roleText);
-  const relatedCookMatch = /chef|cook|kitchen/.test(roleText) && /grill|lebanese|mediterranean|arabic|international cuisine|kitchen leadership/.test(roleText);
-  if (!directRoleMatch && !sousChefMatch && !gardeMangerMatch && !relatedCookMatch) {
-    return jsonError("This vacancy does not yet have enough recorded role/duty evidence to confirm it matches your approved chef-role criteria. Review the vacancy and update its fit notes first.");
-  }\n
-  const roleText = [job.job_title, job.requirements, job.fit_notes].filter(Boolean).join(" ").toLowerCase();
   const directRoleMatch = /junior\s+sous\s+chef|chef\s+de\s+partie|appetizer\s+chef/.test(roleText);
   const sousChefMatch = /sous\s+chef/.test(roleText) && /small restaurant|small kitchen|independent restaurant|boutique restaurant/.test(roleText);
   const gardeMangerMatch = /entremetier|garde\s+manger/.test(roleText) && /appetizer|salad|cold kitchen|cold section|starter/.test(roleText);
