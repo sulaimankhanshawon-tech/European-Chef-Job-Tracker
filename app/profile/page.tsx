@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import CandidateProfileForm from "./profile-form";
 
-const defaultCountries = ["Ireland", "Croatia", "Poland", "Slovenia", "Austria", "Switzerland", "Malta", "Romania", "Hungary", "Germany"];
+const defaultCountries = ["Ireland", "Croatia", "Poland", "Slovenia", "Austria", "Switzerland", "Liechtenstein", "Malta", "Romania", "Hungary", "Germany"];
 const defaultRoles = ["Junior Sous Chef", "Chef de Partie", "Appetizer Chef", "Sous Chef (small restaurant)"];
 
 export default async function ProfilePage() {
