@@ -46,6 +46,7 @@ export async function POST(request: NextRequest) {
       return jsonError("Channel B requires separately verified international-candidate acceptance and employer work-permit support with evidence for this vacancy.");
     }
   }
+  if (channel === "A") {
     const hasEvidence = Boolean(job.sponsorship_evidence || job.evidence_url);
     const hasSponsorship = hasEvidence && (job.sponsorship_status === "Verified" || job.sponsorship_status === "Partial");
     const acceptsInternational = job.international_candidates_accepted === true && hasEvidence;
