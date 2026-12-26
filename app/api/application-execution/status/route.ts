@@ -68,22 +68,34 @@ export async function POST(request: NextRequest) {
   const captcha = result.captcha_or_security_checkpoint === true;
   const consent = result.consent_or_attestation_required === true;
   const reachedReview = result.reached_review === true;
-  const accidentalSubmissionClaim = result.submitted === true;
+  const browserClaimsSubmission = result.submitted === true;
+  const confirmationReference = typeof result.confirmation_reference === "string" ? result.confirmation_reference.trim().slice(0, 200) : "";
+  const confirmationText = typeof result.confirmation_text === "string" ? result.confirmation_text.trim().slice(0, 1000) : "";
+  const confirmationUrl = typeof result.confirmation_url === "string" ? result.confirmation_url.trim().slice(0, 1000) : "";
+  const existingApplicationFound = result.existing_application_found === true;
+  const confirmedSubmission = browserClaimsSubmission && Boolean(confirmationReference && confirmationText)
+    && !missing.length && !documents.length && !login && !captcha && !consent && !existingApplicationFound;
 
-  // This route never accepts a browser result as permission to submit.
-  // Any claimed submission is treated as an anomaly and requires read-only human verification.
   let status = "awaiting_approval";
-  let pauseReason = "The employer form preparation result is awaiting your review. The browser workflow never submits applications, and CV/document upload has not been verified.";
-  let nextAction = "Review the employer form, attach the correct CV and supporting documents yourself, and complete any required personal declarations.";
+  let pauseReason = "The employer form preparation result is awaiting review. No confirmed portal receipt has been observed.";
+  let nextAction = "Review any remaining employer requirements and verify the form result.";
   if (login) { status = "awaiting_login"; pauseReason = "The employer portal requires a sign-in that is not verified for this destination."; nextAction = "Connect and verify the correct employer-portal browser profile."; }
   else if (captcha) { status = "awaiting_captcha"; pauseReason = "A CAPTCHA or security checkpoint was encountered."; nextAction = "Complete the checkpoint manually in the browser, then restart only after confirming the form state."; }
   else if (consent) { status = "awaiting_approval"; pauseReason = "The employer requires a consent, privacy acknowledgement or legal attestation."; nextAction = "Read and complete the required declaration yourself."; }
   else if (missing.length || documents.length) { status = "awaiting_personal_info"; pauseReason = [missing.length ? "Missing required fields: " + missing.join("; ") : "", documents.length ? "Documents requested: " + documents.join("; ") : ""].filter(Boolean).join(" | "); nextAction = "Supply the missing information or verified documents; the system will not guess or fabricate them."; }
   else if (!reachedReview) { status = "blocked"; pauseReason = "The browser did not reach a clear application review stage."; nextAction = "Inspect the employer page and determine whether this portal is supported."; }
-  if (accidentalSubmissionClaim) {
+  if (existingApplicationFound) {
     status = "blocked";
-    pauseReason = "The browser result claimed a submission despite explicit no-submit instructions. Submission status is UNKNOWN until checked in the employer's application history.";
-    nextAction = "Check the employer application history read-only. Do not submit again.";
+    pauseReason = "The employer portal indicated an existing application for this vacancy. The system did not submit another application.";
+    nextAction = "Check the existing application in the employer portal read-only; do not reapply.";
+  } else if (browserClaimsSubmission && !confirmedSubmission) {
+    status = "blocked";
+    pauseReason = "The browser reported a submission but did not provide a complete confirmation reference and confirmation text. Submission status is UNKNOWN.";
+    nextAction = "Check the employer application history read-only. Do not submit again unless the portal confirms no application exists.";
+  } else if (confirmedSubmission) {
+    status = "submitted";
+    pauseReason = null;
+    nextAction = "Application submission confirmed by the employer portal. Monitor the employer's response.";
   }
 
   const entry = {
@@ -95,20 +107,40 @@ export async function POST(request: NextRequest) {
     missing_required_fields: missing, documents_requested: documents,
     login_required: login, captcha_or_security_checkpoint: captcha,
     consent_or_attestation_required: consent, reached_review: reachedReview,
-    browser_claimed_submission: accidentalSubmissionClaim,
+    browser_claimed_submission: browserClaimsSubmission, confirmed_submission: confirmedSubmission,
+    confirmation_reference: confirmationReference || null, confirmation_text: confirmationText || null,
+    confirmation_url: confirmationUrl || null, existing_application_found: existingApplicationFound,
     summary: typeof result.summary === "string" ? result.summary.slice(0, 1200) : "Browser preparation completed."
   };
   const { error: saveError } = await supabase.from("application_tasks").update({
     status, pause_reason: pauseReason, next_action: nextAction,
-    document_status: "needs_review",
+    document_status: documents.length ? "needs_review" : "ready",
+    ...(confirmedSubmission ? {
+      submission_confirmed_at: new Date().toISOString(),
+      confirmation_reference: confirmationReference,
+      external_application_id: confirmationReference,
+      result_evidence_url: confirmationUrl || null
+    } : {}),
     audit_log: [...audit, entry]
   }).eq("id", taskId).eq("user_id", userId);
   if (saveError) return NextResponse.json({ ok: false, error: "The browser result was received but could not be saved to the application task." }, { status: 500 });
   const applicationId = typeof started?.application_id === "string" ? started.application_id : null;
-  if (applicationId) {
+  if (applicationId && confirmedSubmission) {
+    const submittedAt = new Date().toISOString();
+    await supabase.from("applications").update({
+      status: "Submitted", date_submitted: submittedAt.slice(0, 10),
+      confirmation_reference: confirmationReference,
+      notes: "Submitted through the authorized application workflow. Portal confirmation: " + confirmationText
+    }).eq("id", applicationId).eq("user_id", userId);
+    await supabase.from("application_events").insert({
+      user_id: userId, application_id: applicationId, event_type: "submitted",
+      details: "Employer portal confirmed submission. Reference: " + confirmationReference + ". Confirmation: " + confirmationText,
+      event_at: submittedAt
+    });
+  } else if (applicationId) {
     await supabase.from("application_events").insert({
       user_id: userId, application_id: applicationId, event_type: "note",
-      details: `Browser preparation result: ${status}. Fields filled: ${filled.join(", ") || "none"}. Missing information: ${missing.join(", ") || "none reported"}. Submission was not made.`
+      details: `Browser application result: ${status}. Fields filled: ${filled.join(", ") || "none"}. Missing information: ${missing.join(", ") || "none reported"}. ${confirmedSubmission ? "Portal confirmation recorded." : "No confirmed submission recorded."}`
     });
   }
 
@@ -118,7 +150,10 @@ export async function POST(request: NextRequest) {
     missingRequiredFields: missing, documentsRequested: documents,
     loginRequired: login, captchaOrSecurityCheckpoint: captcha,
     consentOrAttestationRequired: consent, reachedReview,
-    submitted: false,
+    submitted: confirmedSubmission,
+    confirmationReference: confirmedSubmission ? confirmationReference : null,
+    confirmationText: confirmedSubmission ? confirmationText : null,
+    confirmationUrl: confirmedSubmission ? confirmationUrl : null,
     summary: entry.summary
   });
 }
