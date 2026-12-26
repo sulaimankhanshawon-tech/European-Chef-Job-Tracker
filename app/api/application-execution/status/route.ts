@@ -71,7 +71,8 @@ export async function POST(request: NextRequest) {
   const browserClaimsSubmission = result.submitted === true;
   const confirmationReference = typeof result.confirmation_reference === "string" ? result.confirmation_reference.trim().slice(0, 200) : "";
   const confirmationText = typeof result.confirmation_text === "string" ? result.confirmation_text.trim().slice(0, 1000) : "";
-  let confirmationUrl = typeof result.confirmation_url === "string" ? result.confirmation_url.trim().slice(0, 1000) : "";\n  try { if (confirmationUrl && new URL(confirmationUrl).protocol !== "https:") confirmationUrl = ""; } catch { confirmationUrl = ""; }
+  let confirmationUrl = typeof result.confirmation_url === "string" ? result.confirmation_url.trim().slice(0, 1000) : "";
+  try { if (confirmationUrl && new URL(confirmationUrl).protocol !== "https:") confirmationUrl = ""; } catch { confirmationUrl = ""; }
   const existingApplicationFound = result.existing_application_found === true;
   const confirmedSubmission = browserClaimsSubmission && Boolean(confirmationReference && confirmationText)
     && reachedReview && !missing.length && !documents.length && !login && !captcha && !consent && !existingApplicationFound;
