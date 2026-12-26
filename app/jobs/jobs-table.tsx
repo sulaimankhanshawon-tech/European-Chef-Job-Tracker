@@ -3,6 +3,7 @@
 import { useMemo, useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { deleteJob, saveJob, type JobInput } from "./actions";
+import { startApplication } from "@/app/applications/actions";
 
 type Job = {
   id: string;
@@ -99,6 +100,16 @@ export default function JobsTable({ jobs }: { jobs: Job[] }) {
     });
   }
 
+  function beginApplication(job: Job) {
+    setMessage("");
+    startTransition(async () => {
+      const result = await startApplication(job.id);
+      if (result.error) { setMessage(result.error); return; }
+      if (!result.applicationId) { setMessage(result.success || "Could not open the application workspace."); return; }
+      router.push(`/cv-generator?job=${encodeURIComponent(job.id)}&application=${encodeURIComponent(result.applicationId)}`);
+    });
+  }
+
   function removeJob(id: string) {
     if (!window.confirm("Delete this vacancy from your tracker? This cannot be undone.")) return;
     setMessage("");
@@ -172,7 +183,7 @@ export default function JobsTable({ jobs }: { jobs: Job[] }) {
               {job.sponsorship_evidence && <p className="evidence"><strong>Evidence:</strong> {job.sponsorship_evidence}</p>}
               {job.fit_notes && <p className="fit-notes">{job.fit_notes}</p>}
               <div className="job-card-foot"><span>Found {job.date_found} · Checked {job.last_checked}</span><div className="job-links">{job.evidence_url && <a href={job.evidence_url} target="_blank" rel="noreferrer">Sponsorship proof ↗</a>}<a href={job.job_url} target="_blank" rel="noreferrer">Job listing ↗</a>{job.application_url && <a href={job.application_url} target="_blank" rel="noreferrer">Apply ↗</a>}</div></div>
-              <div className="job-management"><button type="button" onClick={() => beginEdit(job)}>Edit</button><button type="button" className="delete-job" onClick={() => removeJob(job.id)} disabled={pending}>Delete</button></div>
+              <div className="job-management"><button type="button" className="primary-button" onClick={() => beginApplication(job)} disabled={pending || job.job_status !== "Open"}>Prepare application</button><button type="button" onClick={() => beginEdit(job)}>Edit</button><button type="button" className="delete-job" onClick={() => removeJob(job.id)} disabled={pending}>Delete</button></div>
             </article>
           ))}
         </div>
