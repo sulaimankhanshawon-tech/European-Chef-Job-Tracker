@@ -52,7 +52,8 @@ export async function enableStandingAuthorization(formData: FormData): Promise<v
   const { error } = await supabase.from("application_submission_policies").upsert({
     user_id: userId,
     enabled: true,
-    authorization_version: "2026-12-25-v1",
+    authorization_version: "2026-12-26-v2",
+    scope: { countries: ["Ireland","Croatia","Poland","Slovenia","Austria","Switzerland","Liechtenstein","Malta","Romania","Hungary","Germany"], roles: ["Junior Sous Chef", "Chef de Partie", "Appetizer Chef", "Sous Chef (small restaurants)", "Entremetier/Garde Manger when duties match"], routine_per_job_approval: false, tailor_cv_and_cover_letter: true, channel_b_requires_verified_legitimate_agency: true, channel_a_requires_verified_employer_sponsorship: true, channel_a_eligibility_rule: "Verified employer sponsorship OR explicit verified international-candidate acceptance", channel_b_assesses_employer_sponsorship_separately: true },
     authorized_at: now,
     revoked_at: null,
     updated_at: now,
