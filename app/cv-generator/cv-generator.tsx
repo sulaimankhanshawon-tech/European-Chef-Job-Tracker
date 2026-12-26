@@ -192,13 +192,13 @@ export default function CvGenerator({ candidateName, currentLocation, jobs, appl
         setMessage(result.error || "AI document generation failed.");
         return;
       }
-      if (typeof result.cv !== "string" || typeof result.cover_letter !== "string") {
+      if (typeof result.cv !== "string") {
         setMessage("The AI service returned an incomplete document. Please try again.");
         return;
       }
       setCv(result.cv);
-      setLetter(result.cover_letter);
-      setMessage(`AI drafts generated using ${result.model || "the configured model"}. Review all details before saving or applying.`);
+      setLetter("");
+      setMessage(`Tailored CV generated using ${result.model || "the configured model"}. Cover letter drafting is deferred as requested.`);
     } catch {
       setMessage("Could not reach the document generator. Check your connection and try again.");
     } finally {
@@ -356,7 +356,7 @@ export default function CvGenerator({ candidateName, currentLocation, jobs, appl
           <div><p className="eyebrow">STEP 2 / REVIEW AND EXPORT</p><h2>Edit your application documents</h2></div>
           <div className="applications-toolbar">
             <button type="button" className={tab === "cv" ? "primary-button" : "quiet-button"} onClick={() => setTab("cv")}>Tailored CV</button>
-            <button type="button" className={tab === "letter" ? "primary-button" : "quiet-button"} onClick={() => setTab("letter")}>Cover letter</button>
+            <span className="tag">Cover letter deferred</span>
           </div>
         </div>
         <label className="cv-document-label">{tab === "cv" ? "Editable CV draft" : "Editable cover letter draft"}<textarea className="document-draft-editor" rows={24} value={tab === "cv" ? cv : letter} onChange={(e) => tab === "cv" ? setCv(e.target.value) : setLetter(e.target.value)} /></label>
