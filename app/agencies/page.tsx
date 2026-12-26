@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { addAgency, verifyAgency, rejectAgency, reviewAgencyVacancy, addAgencyVacancyToJob } from "./actions";
 
-const targetCountries = ["Ireland","Croatia","Poland","Slovenia","Austria","Switzerland","Liechtenstein","Hungary","Germany"];
+const targetCountries = ["Ireland","Croatia","Poland","Slovenia","Austria","Switzerland","Liechtenstein","Malta","Romania","Hungary","Germany"];
 
 export default async function AgenciesPage({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
   const supabase = await createClient();
@@ -19,7 +19,7 @@ export default async function AgenciesPage({ searchParams }: { searchParams: Pro
   const verifiedAgencies = verifiedAgencyIds.length;
   return <main className="shell">
     <header className="topbar"><Link className="brand brand-link" href="/"><span className="brand-mark">EC</span><span>European Chef Tracker</span></Link><div className="top-actions"><Link className="quiet-button" href="/agency-outreach">Agency Outreach</Link><Link className="quiet-button" href="/agency-contacts">Contact Tracker</Link><Link className="quiet-button" href="/application-centre">AI Application Centre</Link><Link className="quiet-button" href="/">Dashboard</Link></div></header>
-    <section className="page-heading"><p className="eyebrow">CHANNEL B / RECRUITMENT NETWORK</p><h1>European Agency Directory</h1><p className="subheading">Find legitimate recruitment agencies in your nine target countries, then search their cook and chef vacancies that genuinely match your CV.</p></section>
+    <section className="page-heading"><p className="eyebrow">CHANNEL B / RECRUITMENT NETWORK</p><h1>European Agency Directory</h1><p className="subheading">Find legitimate recruitment agencies in your eleven target countries, then search their cook and chef vacancies that genuinely match your CV.</p></section>
     {params.saved === "1" && <p className="jobs-feedback" role="status">Agency saved. It remains unverified until its identity and recruitment activity are checked.</p>}
     {(agencyError || vacancyError) && <section className="panel error-panel"><h2>Could not load agency records</h2><p>{agencyError?.message ?? vacancyError?.message}</p></section>}
     <section className="stats"><article className="stat-card"><span>Agencies saved</span><strong>{agencies?.length ?? 0}</strong><small>All verification states</small></article><article className="stat-card"><span>Verified agencies</span><strong>{verifiedAgencies}</strong><small>Only these qualify for agency vacancy discovery</small></article><article className="stat-card"><span>Chef vacancies saved</span><strong>{vacancies?.length ?? 0}</strong><small>Only from verified agencies</small></article></section>
@@ -54,6 +54,6 @@ export default async function AgenciesPage({ searchParams }: { searchParams: Pro
       </article>)}</div>}
     </section>
     <section className="import-guidance"><h2>Channel B rules</h2><ul><li>Only verified, legitimate recruitment agencies are approved for vacancy discovery. Agency verification does not depend on the agency offering visa sponsorship.</li><li>Search only cook and chef vacancies matching your CV and target roles.</li><li>For every vacancy, assess international-candidate eligibility and the employer's work-permit support separately.</li><li>Do not claim a vacancy is sponsorship-verified unless the employer's own evidence confirms it.</li><li>Pause applications for CAPTCHA, access restrictions, missing information or required user consent.</li></ul></section>
-    <footer>Private agency directory · Nine target countries · Verified agencies only for discovery</footer>
+    <footer>Private agency directory · Eleven target countries · Verified agencies only for discovery</footer>
   </main>;
 }
