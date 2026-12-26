@@ -47,11 +47,11 @@ export async function POST() {
 
   let upstream: Response;
   try {
-    upstream = await fetch("https://agent.tinyfish.ai/v1/automation/run", {
+    upstream = await fetch("https://agent.tinyfish.ai/v1/automation/run-async", {
       method: "POST",
       headers: { "X-API-Key": apiKey, "Content-Type": "application/json" },
       cache: "no-store",
-      signal: AbortSignal.timeout(55_000),
+      signal: AbortSignal.timeout(15_000),
       body: JSON.stringify({
         url: LINKEDIN_URL,
         goal,
@@ -76,13 +76,41 @@ export async function POST() {
     return NextResponse.json({ error: "The LinkedIn browser check timed out or could not reach TinyFish. No LinkedIn actions were taken." }, { status: 502 });
   }
 
-  const payload = await upstream.json().catch(() => null);
-  if (!upstream.ok) {
-    const message = typeof payload?.error?.message === "string" ? payload.error.message : "TinyFish could not verify the LinkedIn session.";
+  const queued = await upstream.json().catch(() => null);
+  if (!upstream.ok || typeof queued?.run_id !== "string") {
+    const message = typeof queued?.error?.message === "string" ? queued.error.message : "TinyFish could not start the LinkedIn verification.";
     return NextResponse.json({ error: message.slice(0, 400), code: "TINYFISH_RUN_FAILED" }, { status: 502 });
   }
 
-  const observation = safeObservation(payload?.result ?? payload?.output ?? payload);
+  // TinyFish browser runs can take longer than a synchronous Vercel request.
+  // Queue asynchronously, then poll within this route's execution window.
+  let completed: Record<string, unknown> | null = null;
+  const deadline = Date.now() + 45_000;
+  while (Date.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, 2500));
+    const statusResponse = await fetch(`https://agent.tinyfish.ai/v1/runs/${encodeURIComponent(queued.run_id)}`, {
+      headers: { "X-API-Key": apiKey },
+      cache: "no-store",
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!statusResponse.ok) {
+      return NextResponse.json({ error: "TinyFish started the LinkedIn check but the result could not be retrieved. Please try again shortly.", code: "TINYFISH_RESULT_UNAVAILABLE" }, { status: 502 });
+    }
+    const statusPayload = await statusResponse.json().catch(() => null);
+    if (statusPayload?.status === "COMPLETED") {
+      completed = statusPayload as Record<string, unknown>;
+      break;
+    }
+    if (["FAILED", "CANCELLED"].includes(statusPayload?.status)) {
+      const message = typeof statusPayload?.error === "string" ? statusPayload.error : "TinyFish could not complete the LinkedIn browser check.";
+      return NextResponse.json({ error: message.slice(0, 400), code: "TINYFISH_RUN_FAILED" }, { status: 502 });
+    }
+  }
+  if (!completed) {
+    return NextResponse.json({ error: "LinkedIn verification is still running in TinyFish. Please wait a moment and check again; no LinkedIn actions were taken.", code: "TINYFISH_RUN_PENDING" }, { status: 202 });
+  }
+
+  const observation = safeObservation(completed.result ?? completed.output ?? completed);
   const signedIn = observation.signed_in === true;
   const termsRequired = observation.terms_action_required === true;
   const checkpoint = observation.captcha_or_security_checkpoint === true;
