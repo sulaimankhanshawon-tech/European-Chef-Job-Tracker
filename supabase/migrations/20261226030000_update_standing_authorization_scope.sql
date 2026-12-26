@@ -1,0 +1,3 @@
+alter table public.application_submission_policies
+alter column scope set default
+'{"countries":["Ireland","Croatia","Poland","Slovenia","Austria","Switzerland","Liechtenstein","Malta","Romania","Hungary","Germany"],"roles":["Junior Sous Chef","Chef de Partie","Appetizer Chef","Sous Chef (small restaurants)","Entremetier/Garde Manger when duties match"],"routine_per_job_approval":false,"tailor_cv_and_cover_letter":true,"channel_b_requires_verified_legitimate_agency":true,"channel_a_requires_verified_employer_sponsorship":true,"channel_a_eligibility_rule":"Verified employer sponsorship OR explicit verified international-candidate acceptance","channel_b_assesses_employer_sponsorship_separately":true}'::jsonb;
