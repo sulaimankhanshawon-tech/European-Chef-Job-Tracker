@@ -6,7 +6,7 @@ import IndeedConnectionButton from "./indeed-connection-button";
 import LinkedInConnectionButton from "./linkedin-connection-button";
 import CandidateApplicationProfileForm from "./candidate-profile-form";
 
-export default async function AutomaticApplicationsPage() {
+export default async function AutomaticApplicationsPage({ searchParams }: { searchParams: Promise<{ profile_saved?: string; profile_error?: string }> }) {\n  const params = await searchParams;
   const supabase = await createClient();
   const { data: auth, error: authError } = await supabase.auth.getClaims();
   const userId = auth?.claims?.sub;
