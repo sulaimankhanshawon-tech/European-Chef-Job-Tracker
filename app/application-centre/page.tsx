@@ -8,10 +8,12 @@ export default async function ApplicationCentrePage() {
   const { data, error } = await supabase.auth.getClaims();
   if (error || !data?.claims) redirect("/login");
   const userId = data.claims.sub;
-  const [{ data: portals }, { data: policy }, { data: openJobs }] = await Promise.all([
+  const [{ data: portals }, { data: policy }, { data: openJobs }, { data: candidateProfile }, { data: masterCv }] = await Promise.all([
     supabase.from("application_portal_connections").select("provider_key,display_name,connection_status,connection_method,connection_checked_at").eq("user_id", userId),
     supabase.from("application_submission_policies").select("enabled,authorized_at,revoked_at").eq("user_id", userId).maybeSingle(),
-    supabase.from("jobs").select("id,employer,job_title,country,city,sponsorship_status,international_candidates_accepted").eq("user_id", userId).eq("job_status", "Open").order("date_found", { ascending: false }).limit(20),
+    supabase.from("jobs").select("id,employer,job_title,country,city,sponsorship_status,international_candidates_accepted,sponsorship_evidence,evidence_url,source_name").eq("user_id", userId).eq("job_status", "Open").order("date_found", { ascending: false }).limit(20),
+    supabase.from("candidate_application_profiles").select("full_name,email,current_country").eq("user_id", userId).maybeSingle(),
+    supabase.from("documents").select("id").eq("user_id", userId).eq("document_type", "Master CV").not("storage_path", "is", null).limit(1),
   ]);
   const portalRows = portals ?? [];
   const portalStatus = (key: string) => portalRows.find((portal) => portal.provider_key === key)?.connection_status ?? "not_connected";
