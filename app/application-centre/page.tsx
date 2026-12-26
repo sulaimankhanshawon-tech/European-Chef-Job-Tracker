@@ -6,6 +6,13 @@ export default async function ApplicationCentrePage() {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getClaims();
   if (error || !data?.claims) redirect("/login");
+  const userId = data.claims.sub;
+  const [{ data: portals }, { data: policy }] = await Promise.all([
+    supabase.from("application_portal_connections").select("provider_key,display_name,connection_status,connection_method,connection_checked_at").eq("user_id", userId),
+    supabase.from("application_submission_policies").select("enabled,authorized_at,revoked_at").eq("user_id", userId).maybeSingle(),
+  ]);
+  const portalRows = portals ?? [];
+  const portalStatus = (key: string) => portalRows.find((portal) => portal.provider_key === key)?.connection_status ?? "not_connected";
 
   return (
     <main className="shell">
@@ -30,7 +37,7 @@ export default async function ApplicationCentrePage() {
             <li>Keep the strict international-candidate and employer work-permit sponsorship requirements.</li>
             <li>Submit only where the portal permits automation and all required details are verified.</li>
           </ul>
-          <div className="channel-status"><span className="status-dot" /> Not connected yet</div>
+          <div className="channel-status"><span className="status-dot" /> LinkedIn: {portalStatus("linkedin").replaceAll("_", " ")} · Indeed: {portalStatus("indeed-ireland").replaceAll("_", " ")}</div>
           <p className="channel-footnote">Account connections and application automation are not active yet. A portal URL by itself does not grant account access.</p>
         </article>
         <article className="application-channel-card">
@@ -45,7 +52,7 @@ export default async function ApplicationCentrePage() {
             <li>Check international eligibility and employer work-permit support separately for every vacancy.</li>
             <li>The agency itself does not need to sponsor visas; employer sponsorship is a separate vacancy-level check.</li>
           </ul>
-          <div className="channel-status"><span className="status-dot" /> Agency verification and discovery not active yet</div>
+          <div className="channel-status"><span className="status-dot" /> Agency discovery and application execution: not yet automated</div>
           <p className="channel-footnote">Only verified agencies will enter the approved discovery list. Unverified agencies and non-matching vacancies will not be treated as approved leads.</p>
         </article>
       </section>
