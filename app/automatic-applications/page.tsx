@@ -40,7 +40,7 @@ export default async function AutomaticApplicationsPage() {
       </> : <>
         <p>Enable once to authorize routine applications within this scope. You can revoke it at any time.</p>
         <ul>
-          <li>Countries: Ireland, Croatia, Poland, Slovenia, Austria, Switzerland, Liechtenstein, Hungary and Germany.</li>
+          <li>Countries: Ireland, Croatia, Poland, Slovenia, Austria, Switzerland, Liechtenstein, Malta, Romania, Hungary and Germany.</li>
           <li>Roles: Junior Sous Chef, Chef de Partie, Appetizer Chef and Sous Chef in small restaurants, plus genuinely matching cook/chef vacancies.</li>
           <li>Channel A: only direct-employer vacancies with verified international-candidate eligibility and employer work-permit support.</li>
           <li>Channel B: only verified recruitment agencies; employer sponsorship and international eligibility are assessed separately for each vacancy.</li>
