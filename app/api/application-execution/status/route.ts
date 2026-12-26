@@ -72,9 +72,9 @@ export async function POST(request: NextRequest) {
 
   // This route never accepts a browser result as permission to submit.
   // Any claimed submission is treated as an anomaly and requires read-only human verification.
-  let status = "documents_ready";
-  let pauseReason = "Prepared fields are awaiting a human review. This browser workflow never submits applications.";
-  let nextAction = "Review the employer form and complete any remaining personal details or document uploads yourself.";
+  let status = "awaiting_approval";
+  let pauseReason = "The employer form preparation result is awaiting your review. The browser workflow never submits applications, and CV/document upload has not been verified.";
+  let nextAction = "Review the employer form, attach the correct CV and supporting documents yourself, and complete any required personal declarations.";
   if (login) { status = "awaiting_login"; pauseReason = "The employer portal requires a sign-in that is not verified for this destination."; nextAction = "Connect and verify the correct employer-portal browser profile."; }
   else if (captcha) { status = "awaiting_captcha"; pauseReason = "A CAPTCHA or security checkpoint was encountered."; nextAction = "Complete the checkpoint manually in the browser, then restart only after confirming the form state."; }
   else if (consent) { status = "awaiting_approval"; pauseReason = "The employer requires a consent, privacy acknowledgement or legal attestation."; nextAction = "Read and complete the required declaration yourself."; }
@@ -100,10 +100,17 @@ export async function POST(request: NextRequest) {
   };
   const { error: saveError } = await supabase.from("application_tasks").update({
     status, pause_reason: pauseReason, next_action: nextAction,
-    document_status: documents.length ? "needs_review" : "ready",
+    document_status: "needs_review",
     audit_log: [...audit, entry]
   }).eq("id", taskId).eq("user_id", userId);
   if (saveError) return NextResponse.json({ ok: false, error: "The browser result was received but could not be saved to the application task." }, { status: 500 });
+  const applicationId = typeof started?.application_id === "string" ? started.application_id : null;
+  if (applicationId) {
+    await supabase.from("application_events").insert({
+      user_id: userId, application_id: applicationId, event_type: "note",
+      details: `Browser preparation result: ${status}. Fields filled: ${filled.join(", ") || "none"}. Missing information: ${missing.join(", ") || "none reported"}. Submission was not made.`
+    });
+  }
 
   return NextResponse.json({
     ok: true, taskId, status, pauseReason, nextAction,
