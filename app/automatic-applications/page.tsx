@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { addPortalConnection, enableStandingAuthorization, revokeStandingAuthorization } from "./actions";
 import IndeedConnectionButton from "./indeed-connection-button";
+import LinkedInConnectionButton from "./linkedin-connection-button";
 
 export default async function AutomaticApplicationsPage() {
   const supabase = await createClient();
@@ -57,6 +58,12 @@ export default async function AutomaticApplicationsPage() {
       <p>Link the saved Indeed candidate session to this application centre. The check is read-only and will never accept legal terms or submit an application.</p></div>
       <IndeedConnectionButton />
       <p className="fit-notes">Configure the server-only TinyFish API key and Indeed profile ID in Vercel to enable this connection. See <a href="https://github.com/sulaimankhanshawon-tech/European-Chef-Job-Tracker/blob/main/docs/tinyfish-indeed-setup.md" target="_blank" rel="noreferrer">the setup instructions</a>. The account holder must personally review any updated Indeed terms.</p>
+    </section>
+    <section className="panel">
+      <div><p className="eyebrow">CHANNEL A — LINKEDIN</p><h2>LinkedIn job-search account</h2>
+      <p>Verify the LinkedIn session you saved in TinyFish. This read-only check records the connection status in your tracker; it does not message members, change your profile or submit applications.</p></div>
+      <LinkedInConnectionButton />
+      <p className="fit-notes">Add the server-only TINYFISH_LINKEDIN_PROFILE_ID in Vercel Environment Variables. Use the TinyFish browser profile that contains your saved LinkedIn sign-in. Keep TINYFISH_API_KEY server-only.</p>
     </section>
     <section className="panel">
       <div><p className="eyebrow">CHANNEL A — MY JOB PORTALS</p><h2>Register a job portal</h2>
