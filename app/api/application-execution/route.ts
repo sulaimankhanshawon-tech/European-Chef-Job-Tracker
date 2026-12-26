@@ -22,14 +22,22 @@ export async function POST(request: NextRequest) {
 
   if (!jobId) return jsonError("Select a saved vacancy first.");
 
-  const [{ data: policy, error: policyError }, { data: job, error: jobError }] = await Promise.all([
+  const [{ data: policy, error: policyError }, { data: job, error: jobError }, { data: candidateProfile }, { data: masterCv }] = await Promise.all([
     supabase.from("application_submission_policies").select("enabled,scope,revoked_at").eq("user_id", userId).maybeSingle(),
-    supabase.from("jobs").select("id,employer,job_title,country,city,job_status,international_candidates_accepted,sponsorship_status,sponsorship_evidence,evidence_url,job_url,application_url,requirements,fit_notes,source_name").eq("id", jobId).eq("user_id", userId).maybeSingle()
+    supabase.from("jobs").select("id,employer,job_title,country,city,job_status,international_candidates_accepted,sponsorship_status,sponsorship_evidence,evidence_url,job_url,application_url,requirements,fit_notes,source_name").eq("id", jobId).eq("user_id", userId).maybeSingle(),
+    supabase.from("candidate_application_profiles").select("full_name,email,phone,nationality,current_country,whatsapp_number,salary_expectation,availability").eq("user_id", userId).maybeSingle(),
+    supabase.from("documents").select("id,title,storage_path").eq("user_id", userId).eq("document_type", "Master CV").not("storage_path", "is", null).order("created_at", { ascending: false }).limit(1).maybeSingle()
   ]);
   if (policyError || !policy?.enabled || policy.revoked_at) return jsonError("Standing application authorization is not enabled. Open Automatic Application Engine and review the authorization setting.", 403);
   if (jobError || !job) return jsonError("The selected vacancy is not in your account.", 404);
   if (!TARGET_COUNTRIES.includes(job.country)) return jsonError("This vacancy is outside your approved 11-country search scope.");
   if (job.job_status !== "Open") return jsonError("This vacancy is not marked Open. Recheck the employer listing before preparing it.");
+  if (!candidateProfile?.full_name || !candidateProfile.email || !candidateProfile.current_country) {
+    return jsonError("Complete your candidate application profile first. Full name, email and current country are needed before the form can be filled.", 409);
+  }
+  if (!masterCv?.storage_path) {
+    return jsonError("Upload your original Master CV in the private Documents Library before starting an application. No CV file is currently available to attach.", 409);
+  }
 
   const scope = policy.scope && typeof policy.scope === "object" ? policy.scope as Record<string, unknown> : {};
   const isAgencySource = typeof job.source_name === "string" && job.source_name.startsWith("Verified agency:");
@@ -123,7 +131,7 @@ export async function POST(request: NextRequest) {
     status: "in_progress",
     eligibility_status: "eligible",
     document_status: "needs_review",
-    next_action: "Inspect the employer form and fill only fields supported by verified profile facts. Stop before Submit.",
+    next_action: "Inspect the employer form, fill verified answers, and submit only if the saved authorization and every portal/document/legal gate is satisfied.",
     audit_log: [{ event: "queued", at: new Date().toISOString(), application_id: applicationId, destination }]
   }).select("id").single();
   if (taskError) return jsonError("Could not create an execution task: " + taskError.message, 500);
@@ -132,14 +140,20 @@ export async function POST(request: NextRequest) {
     "You are preparing a job application for the candidate using only facts explicitly supplied in this task.",
     "Open this exact employer application page and inspect the vacancy and application form.",
     "Fill only fields whose answers are explicitly supported by the candidate facts below. Do not guess or invent missing personal data.",
-    "Candidate: Sulaiman Khan. 10+ years culinary experience. Current Sous Chef at Grill Solution Restaurant (Tawoo), Jeddah, Mar 2022-present; Junior Sous Chef at Gazal Express, Jeddah, Feb 2021-Mar 2022; Junior Sous Chef at Zaghloul Restaurant, Beirut, Dec 2014-Jul 2020. Led 9 kitchen staff; reduced food costs 12%; served 400+ guests daily; customer satisfaction 4.7/5. Cuisine: Lebanese, Mediterranean, grill, Arabic and international. Languages: Bengali native, Arabic expert, Hindi expert, Urdu expert, English intermediate. Education: high school diploma in Food & Consumer Studies.",
+    "Candidate's saved application details (use exact values): Full name: " + candidateProfile.full_name + ". Email: " + candidateProfile.email + ". Phone: " + (candidateProfile.phone || "not supplied") + ". Nationality: " + (candidateProfile.nationality || "not supplied") + ". Current country: " + candidateProfile.current_country + ". WhatsApp: " + (candidateProfile.whatsapp_number || "not supplied") + ". Salary expectation: " + (candidateProfile.salary_expectation || "not supplied") + ". Availability: " + (candidateProfile.availability || "not supplied") + ". Work authorization: requires employer work-permit sponsorship.",
+    "Confirmed CV facts: 10+ years culinary experience. Current Sous Chef at Grill Solution Restaurant (Tawoo), Jeddah, Mar 2022-present; Junior Sous Chef at Gazal Express, Jeddah, Feb 2021-Mar 2022; Junior Sous Chef at Zaghloul Restaurant, Beirut, Dec 2014-Jul 2020. Led 9 kitchen staff; reduced food costs 12%; served 400+ guests daily; customer satisfaction 4.7/5. Cuisine: Lebanese, Mediterranean, grill, Arabic and international. Languages: Bengali native, Arabic expert, Hindi expert, Urdu expert, English intermediate. Education: high school diploma in Food & Consumer Studies.",
+    "A Master CV is saved privately in the candidate library as " + masterCv.title + ". The file itself is not attached to this remote browser session. If the employer form has a CV upload field, stop and return documents_requested=[\"Master CV upload\"]; never claim it was uploaded. Do not write a cover letter or add a cover-letter message; the candidate asked to defer cover letters.",
     "Do not invent email, phone, address, date of birth, nationality, passport details, work authorization, visa status, salary expectations, availability, references, certifications or legal declarations.",
     "If a required field needs missing personal information, leave it blank and report it as a blocker.",
     "Do not accept terms, consent, declarations, privacy notices or attestations on the candidate's behalf.",
     "Do not bypass CAPTCHA, anti-bot checks, login/security checks or access controls. If encountered, stop and report the checkpoint.",
-    "Do not upload a document unless a verified candidate document is available in this browser session. Never fabricate a CV file.",
-    "CRITICAL: DO NOT CLICK SUBMIT, APPLY, SEND, FINALIZE, OR ANY CONTROL THAT TRANSMITS THE APPLICATION. Stop at the review stage even if all fields are filled.",
-    "Return a structured result describing page title, employer, role, form fields found, fields filled, missing required fields, documents requested, login/captcha/security blockers, whether the form reached review, and explicit confirmation that no submission was made.",
+    "Never claim the saved Master CV has been uploaded; the remote browser has no documented file-transfer channel. If a CV upload control is required, stop and report it as a blocker.",
+    "Standing authorization is active for routine qualifying applications. If the form is public/supported, every required field is filled with the exact supplied facts, no CV upload is required, no missing personal answer remains, and no new legal consent, attestation, CAPTCHA, login checkpoint, payment or security control is present, you may submit this exact vacancy once. Do not submit if any prerequisite is unclear.",
+    "If the form requests a CV file, stop before submission and report the upload field. Do not attempt to upload a file from a URL or invent an attachment.",
+    "Do not write or attach a cover letter; leave optional message/cover-letter fields blank.",
+    "Before any submission, check the portal page for an existing application for this exact vacancy. If already submitted, do not submit again.",
+    "If all gates pass and the portal accepts the application, submit once and return the visible confirmation text, reference ID, confirmation URL and date. A click alone is not proof.",
+    "Return a structured result describing page title, employer, role, form fields found, fields filled, missing required fields, documents requested, login/captcha/security/consent blockers, whether the form reached review, whether the portal confirmed submission, confirmation text/reference/URL and any existing application found.",
     "Vacancy: " + job.job_title + " at " + job.employer + ", " + job.city + ", " + job.country + ". Requirements: " + (job.requirements || "Not recorded") + ". Fit notes: " + (job.fit_notes || "Not recorded") + ". Sponsorship evidence: " + (job.sponsorship_evidence || "Not recorded") + ". Evidence URL: " + (job.evidence_url || "Not recorded") + "."
   ].join("\n");
 
@@ -154,6 +168,7 @@ export async function POST(request: NextRequest) {
         url: destination,
         goal,
         browser_profile: "lite",
+        ...(destinationProfileId ? { use_profile: true, profile_id: destinationProfileId } : {}),
         output_schema: {
           type: "object",
           properties: {
@@ -169,6 +184,10 @@ export async function POST(request: NextRequest) {
             consent_or_attestation_required: { type: "boolean" },
             reached_review: { type: "boolean" },
             submitted: { type: "boolean" },
+            confirmation_reference: { type: "string" },
+            confirmation_text: { type: "string" },
+            confirmation_url: { type: "string" },
+            existing_application_found: { type: "boolean" },
             summary: { type: "string" }
           },
           required: ["fields_found", "fields_filled", "missing_required_fields", "documents_requested", "login_required", "captcha_or_security_checkpoint", "consent_or_attestation_required", "reached_review", "submitted", "summary"]
