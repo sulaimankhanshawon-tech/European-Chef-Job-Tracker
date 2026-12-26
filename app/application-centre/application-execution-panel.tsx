@@ -28,7 +28,7 @@ type Result = {
   summary?: string;
 };
 
-export default function ApplicationExecutionPanel({ jobs, authorizationEnabled }: { jobs: Vacancy[]; authorizationEnabled: boolean }) {
+export default function ApplicationExecutionPanel({ jobs, authorizationEnabled, candidateProfileReady, hasMasterCv }: { jobs: Vacancy[]; authorizationEnabled: boolean; candidateProfileReady: boolean; hasMasterCv: boolean }) {
   const [activeJob, setActiveJob] = useState<string | null>(null);
   const [tasks, setTasks] = useState<Record<string, Result>>({});
   const [busy, setBusy] = useState<string | null>(null);
@@ -92,10 +92,10 @@ export default function ApplicationExecutionPanel({ jobs, authorizationEnabled }
                   <small>Work permit: {job.sponsorship_status} · International candidates: {job.international_candidates_accepted === true ? "Accepted" : "Not confirmed"}</small>
                 </div>
                 <div className="execution-actions">
-                  <button type="button" className="primary-button" disabled={!authorizationEnabled || !!busy} onClick={() => start(job)}>
-                    {busyHere && !taskId ? "Starting…" : "Prepare form"}
+                  <button type="button" className="primary-button" disabled={!authorizationEnabled || !candidateProfileReady || !hasMasterCv || !!busy} onClick={() => start(job)}>
+                    {busyHere && !taskId ? "Starting…" : "Apply automatically"}
                   </button>
-                  {taskId && <button type="button" className="quiet-button" disabled={!!busy} onClick={() => check(job.id, taskId)}>Check result</button>}
+                  {taskId && <button type="button" className="quiet-button" disabled={!!busy} onClick={() => check(job.id, taskId)}>Check status</button>}
                 </div>
                 {result && (
                   <div className="execution-result" aria-live="polite">
@@ -108,7 +108,7 @@ export default function ApplicationExecutionPanel({ jobs, authorizationEnabled }
                     {!!result.documentsRequested?.length && <p>Documents requested: {result.documentsRequested.join(", ")}</p>}
                     {result.pauseReason && <p>Paused: {result.pauseReason}</p>}
                     {result.nextAction && <p>Next: {result.nextAction}</p>}
-                    <small>Submission status: not submitted by this workflow.</small>
+                    <small>{result.submitted ? "Submission confirmed by employer portal." : "No confirmed submission recorded."}</small>
                   </div>
                 )}
               </article>
