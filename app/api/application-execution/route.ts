@@ -33,8 +33,9 @@ export async function POST(request: NextRequest) {
 
   const scope = policy.scope && typeof policy.scope === "object" ? policy.scope as Record<string, unknown> : {};
   if (channel === "A") {
-    const hasSponsorship = job.sponsorship_status === "Verified" || job.sponsorship_status === "Partial";
-    const acceptsInternational = job.international_candidates_accepted === true;
+    const hasEvidence = Boolean(job.sponsorship_evidence || job.evidence_url);
+    const hasSponsorship = hasEvidence && (job.sponsorship_status === "Verified" || job.sponsorship_status === "Partial");
+    const acceptsInternational = job.international_candidates_accepted === true && hasEvidence;
     if (!hasSponsorship && !acceptsInternational) {
       return jsonError("Channel A eligibility is not verified: the employer must show verified work-permit support or explicitly accept international candidates. This vacancy stays out of automatic preparation.");
     }
@@ -43,7 +44,24 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  const roleText = [job.job_title, job.requirements, job.fit_notes].filter(Boolean).join(" ").toLowerCase();\n  const directRoleMatch = /junior\\s+sous\\s+chef|chef\\s+de\\s+partie|appetizer\\s+chef/.test(roleText);\n  const sousChefMatch = /sous\\s+chef/.test(roleText) && /small restaurant|small kitchen|independent restaurant|boutique restaurant/.test(roleText);\n  const gardeMangerMatch = /entremetier|garde\\s+manger/.test(roleText) && /appetizer|salad|cold kitchen|cold section|starter/.test(roleText);\n  const relatedCookMatch = /chef|cook|kitchen/.test(roleText) && /grill|lebanese|mediterranean|arabic|international cuisine|kitchen leadership/.test(roleText);\n  if (!directRoleMatch && !sousChefMatch && !gardeMangerMatch && !relatedCookMatch) {\n    return jsonError("This vacancy does not yet have enough recorded role/duty evidence to confirm it matches your approved chef-role criteria. Review the vacancy and update its fit notes first.");\n  }\n\n  const destination = job.application_url || job.job_url;
+  const roleText = [job.job_title, job.requirements, job.fit_notes].filter(Boolean).join(" ").toLowerCase();
+  const directRoleMatch = /junior\\s+sous\\s+chef|chef\\s+de\\s+partie|appetizer\\s+chef/.test(roleText);
+  const sousChefMatch = /sous\\s+chef/.test(roleText) && /small restaurant|small kitchen|independent restaurant|boutique restaurant/.test(roleText);
+  const gardeMangerMatch = /entremetier|garde\\s+manger/.test(roleText) && /appetizer|salad|cold kitchen|cold section|starter/.test(roleText);
+  const relatedCookMatch = /chef|cook|kitchen/.test(roleText) && /grill|lebanese|mediterranean|arabic|international cuisine|kitchen leadership/.test(roleText);
+  if (!directRoleMatch && !sousChefMatch && !gardeMangerMatch && !relatedCookMatch) {
+    return jsonError("This vacancy does not yet have enough recorded role/duty evidence to confirm it matches your approved chef-role criteria. Review the vacancy and update its fit notes first.");
+  }\n
+  const roleText = [job.job_title, job.requirements, job.fit_notes].filter(Boolean).join(" ").toLowerCase();
+  const directRoleMatch = /junior\s+sous\s+chef|chef\s+de\s+partie|appetizer\s+chef/.test(roleText);
+  const sousChefMatch = /sous\s+chef/.test(roleText) && /small restaurant|small kitchen|independent restaurant|boutique restaurant/.test(roleText);
+  const gardeMangerMatch = /entremetier|garde\s+manger/.test(roleText) && /appetizer|salad|cold kitchen|cold section|starter/.test(roleText);
+  const relatedCookMatch = /chef|cook|kitchen/.test(roleText) && /grill|lebanese|mediterranean|arabic|international cuisine|kitchen leadership/.test(roleText);
+  if (!directRoleMatch && !sousChefMatch && !gardeMangerMatch && !relatedCookMatch) {
+    return jsonError("This vacancy does not yet have enough recorded role/duty evidence to confirm it matches your approved chef-role criteria. Review the vacancy and update its fit notes first.");
+  }
+
+  const destination = job.application_url || job.job_url;
   if (!destination || !/^https:\/\//i.test(destination)) return jsonError("This vacancy has no valid HTTPS application destination.");
   const apiKey = process.env.TINYFISH_API_KEY;
   if (!apiKey) return jsonError("The application browser engine is not configured. Add TINYFISH_API_KEY as a server-only Vercel environment variable.", 503);
@@ -74,7 +92,18 @@ export async function POST(request: NextRequest) {
     });
   }
 
-  const { data: portalConnections } = await supabase.from("application_portal_connections")\n    .select("portal_url,external_profile_id,connection_status").eq("user_id", userId).eq("connection_status", "connected");\n  let destinationProfileId: string | null = null;\n  try {\n    const targetHost = new URL(destination).hostname.toLowerCase();\n    const matching = (portalConnections ?? []).find((portal) => {\n      if (!portal.external_profile_id || !portal.portal_url) return false;\n      try { const savedHost = new URL(portal.portal_url).hostname.toLowerCase(); return targetHost === savedHost || targetHost.endsWith("." + savedHost) || savedHost.endsWith("." + targetHost); } catch { return false; }\n    });\n    destinationProfileId = matching?.external_profile_id ?? null;\n  } catch { /* destination was validated above */ }\n\n  const { data: task, error: taskError } = await supabase.from("application_tasks").insert({
+  const { data: portalConnections } = await supabase.from("application_portal_connections")
+    .select("portal_url,external_profile_id,connection_status").eq("user_id", userId).eq("connection_status", "connected");
+  let destinationProfileId: string | null = null;
+  try {
+    const targetHost = new URL(destination).hostname.toLowerCase();
+    const matching = (portalConnections ?? []).find((portal) => {
+      if (!portal.external_profile_id || !portal.portal_url) return false;
+      try { const savedHost = new URL(portal.portal_url).hostname.toLowerCase(); return targetHost === savedHost || targetHost.endsWith("." + savedHost) || savedHost.endsWith("." + targetHost); } catch { return false; }
+    });
+    destinationProfileId = matching?.external_profile_id ?? null;
+  } catch { /* destination was validated above */ }\n
+  const { data: task, error: taskError } = await supabase.from("application_tasks").insert({
     user_id: userId, job_id: jobId, channel,
     status: "in_progress",
     eligibility_status: "eligible",
