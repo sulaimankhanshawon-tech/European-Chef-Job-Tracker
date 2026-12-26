@@ -54,7 +54,7 @@ export default async function ApplicationCentrePage() {
             <li>Check international eligibility and employer work-permit support separately for every vacancy.</li>
             <li>The agency itself does not need to sponsor visas; employer sponsorship is a separate vacancy-level check.</li>
           </ul>
-          <div className="channel-status"><span className="status-dot" /> Verified agency discovery is tracked separately; employer application execution is available after a vacancy is added to the direct application queue</div>
+          <div className="channel-status"><span className="status-dot" /> For Channel B, verify the agency and employer vacancy separately, then add the verified vacancy to the shared Job Tracker to enable the same preparation engine under Channel B</div>
           <p className="channel-footnote">Only verified agencies will enter the approved discovery list. Unverified agencies and non-matching vacancies will not be treated as approved leads.</p>
         </article>
       </section>
