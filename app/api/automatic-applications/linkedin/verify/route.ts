@@ -27,12 +27,12 @@ export async function POST() {
   }
 
   const apiKey = process.env.TINYFISH_API_KEY;
-  const profileId = process.env.TINYFISH_LINKEDIN_PROFILE_ID;
+  const profileId = process.env.TINYFISH_LINKEDIN_PROFILE_ID || process.env.TINYFISH_INDEED_PROFILE_ID;
   if (!apiKey || !profileId) {
     return NextResponse.json({
-      error: "LinkedIn verification is not configured for this website yet. Add TINYFISH_LINKEDIN_PROFILE_ID in Vercel (the TinyFish profile ID for your saved LinkedIn session), then redeploy. TINYFISH_API_KEY must also be configured.",
+      error: "LinkedIn verification is not configured for this website yet. Add TINYFISH_LINKEDIN_PROFILE_ID in Vercel, or reuse the existing TINYFISH_INDEED_PROFILE_ID if it points to the same TinyFish browser profile. TINYFISH_API_KEY must also be configured.",
       code: "TINYFISH_NOT_CONFIGURED",
-      required_environment: ["TINYFISH_API_KEY", "TINYFISH_LINKEDIN_PROFILE_ID"],
+      required_environment: ["TINYFISH_API_KEY", "TINYFISH_LINKEDIN_PROFILE_ID (or TINYFISH_INDEED_PROFILE_ID)"],
     }, { status: 503 });
   }
 
