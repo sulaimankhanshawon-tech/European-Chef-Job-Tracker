@@ -37,7 +37,7 @@ export default async function ApplicationCentrePage() {
           <div className="channel-icon">B</div>
           <p className="eyebrow">EUROPE-WIDE RECRUITMENT AGENCIES</p>
           <h2>Channel B — European Agencies</h2>
-          <p>Find genuine, verified recruitment agencies across your nine target countries, then search their cook and chef vacancies that match your CV.</p>
+          <p>Find genuine, verified recruitment agencies across all eleven target countries, then search their cook and chef vacancies that match your CV.</p>
           <ul>
             <li>Approve only legitimate agencies with official identity and evidence of real recruitment activity.</li>
             <li>Search Cook, Chef de Partie, Appetizer Chef, Junior Sous Chef and suitable small-restaurant Sous Chef roles.</li>
