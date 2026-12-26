@@ -19,7 +19,7 @@ export async function POST(request: NextRequest) {
 
   const body = await request.json().catch(() => null);
   const jobId = typeof body?.jobId === "string" ? body.jobId : "";
-  const channel = "A";
+
   if (!jobId) return jsonError("Select a saved vacancy first.");
 
   const [{ data: policy, error: policyError }, { data: job, error: jobError }] = await Promise.all([
@@ -32,7 +32,20 @@ export async function POST(request: NextRequest) {
   if (job.job_status !== "Open") return jsonError("This vacancy is not marked Open. Recheck the employer listing before preparing it.");
 
   const scope = policy.scope && typeof policy.scope === "object" ? policy.scope as Record<string, unknown> : {};
-  if (channel === "A") {
+  const isAgencySource = typeof job.source_name === "string" && job.source_name.startsWith("Verified agency:");
+  const channel: "A" | "B" = isAgencySource ? "B" : "A";
+  if (channel === "B") {
+    const { data: agencyVacancy, error: agencyVacancyError } = await supabase.from("agency_vacancies")
+      .select("id,agency_id,international_candidate_status,sponsorship_status,sponsorship_evidence,evidence_url,vacancy_status,agency:recruitment_agencies!agency_vacancies_agency_id_user_id_fkey(agency_verification_status)")
+      .eq("user_id", userId).eq("job_url", job.job_url).maybeSingle();
+    const agency = Array.isArray(agencyVacancy?.agency) ? agencyVacancy?.agency[0] : agencyVacancy?.agency;
+    if (agencyVacancyError || !agencyVacancy || agency?.agency_verification_status !== "Verified") {
+      return jsonError("Channel B requires a currently verified recruitment agency. This vacancy cannot proceed until agency verification is confirmed.");
+    }
+    if (agencyVacancy.vacancy_status !== "Verified match" || agencyVacancy.international_candidate_status !== "Accepted" || agencyVacancy.sponsorship_status !== "Verified" || !agencyVacancy.sponsorship_evidence || !agencyVacancy.evidence_url) {
+      return jsonError("Channel B requires separately verified international-candidate acceptance and employer work-permit support with evidence for this vacancy.");
+    }
+  }
     const hasEvidence = Boolean(job.sponsorship_evidence || job.evidence_url);
     const hasSponsorship = hasEvidence && (job.sponsorship_status === "Verified" || job.sponsorship_status === "Partial");
     const acceptsInternational = job.international_candidates_accepted === true && hasEvidence;
