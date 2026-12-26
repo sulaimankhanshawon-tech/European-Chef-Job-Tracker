@@ -1,15 +1,17 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import ApplicationExecutionPanel from "./application-execution-panel";
 
 export default async function ApplicationCentrePage() {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getClaims();
   if (error || !data?.claims) redirect("/login");
   const userId = data.claims.sub;
-  const [{ data: portals }, { data: policy }] = await Promise.all([
+  const [{ data: portals }, { data: policy }, { data: openJobs }] = await Promise.all([
     supabase.from("application_portal_connections").select("provider_key,display_name,connection_status,connection_method,connection_checked_at").eq("user_id", userId),
     supabase.from("application_submission_policies").select("enabled,authorized_at,revoked_at").eq("user_id", userId).maybeSingle(),
+    supabase.from("jobs").select("id,employer,job_title,country,city,sponsorship_status,international_candidates_accepted").eq("user_id", userId).eq("job_status", "Open").order("date_found", { ascending: false }).limit(20),
   ]);
   const portalRows = portals ?? [];
   const portalStatus = (key: string) => portalRows.find((portal) => portal.provider_key === key)?.connection_status ?? "not_connected";
@@ -52,7 +54,7 @@ export default async function ApplicationCentrePage() {
             <li>Check international eligibility and employer work-permit support separately for every vacancy.</li>
             <li>The agency itself does not need to sponsor visas; employer sponsorship is a separate vacancy-level check.</li>
           </ul>
-          <div className="channel-status"><span className="status-dot" /> Agency discovery and application execution: not yet automated</div>
+          <div className="channel-status"><span className="status-dot" /> Verified agency discovery is tracked separately; employer application execution is available after a vacancy is added to the direct application queue</div>
           <p className="channel-footnote">Only verified agencies will enter the approved discovery list. Unverified agencies and non-matching vacancies will not be treated as approved leads.</p>
         </article>
       </section>
