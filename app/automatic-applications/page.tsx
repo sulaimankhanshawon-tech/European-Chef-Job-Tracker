@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { addPortalConnection, enableStandingAuthorization, revokeStandingAuthorization } from "./actions";
 import IndeedConnectionButton from "./indeed-connection-button";
 import LinkedInConnectionButton from "./linkedin-connection-button";
+import CandidateApplicationProfileForm from "./candidate-profile-form";
 
 export default async function AutomaticApplicationsPage() {
   const supabase = await createClient();
@@ -11,10 +12,13 @@ export default async function AutomaticApplicationsPage() {
   const userId = auth?.claims?.sub;
   if (authError || !userId) redirect("/login");
 
-  const [{ data: portals }, { data: tasks }, { data: authorization }] = await Promise.all([
+  const [{ data: portals }, { data: tasks }, { data: authorization }, { data: candidateProfile }, { data: masterCvs }, { data: authUser }] = await Promise.all([
     supabase.from("application_portal_connections").select("id,display_name,portal_url,connection_status,connection_method,external_profile_label,connection_checked_at,updated_at").eq("user_id", userId).order("created_at", { ascending: false }),
     supabase.from("application_tasks").select("id,channel,status,eligibility_status,document_status,pause_reason,next_action,confirmation_reference,created_at,jobs(employer,job_title,country)").eq("user_id", userId).order("created_at", { ascending: false }),
     supabase.from("application_submission_policies").select("enabled,authorized_at,revoked_at,authorization_version").eq("user_id", userId).maybeSingle(),
+    supabase.from("candidate_application_profiles").select("full_name,email,phone,nationality,current_country,whatsapp_number,salary_expectation,availability").eq("user_id", userId).maybeSingle(),
+    supabase.from("documents").select("id,title,document_type,storage_path").eq("user_id", userId).eq("document_type", "Master CV").not("storage_path", "is", null).order("created_at", { ascending: false }).limit(1),
+    supabase.auth.getUser(),
   ]);
 
   return <main className="shell">
@@ -29,7 +33,7 @@ export default async function AutomaticApplicationsPage() {
     </section>
     <section className="panel application-safety-panel">
       <div><p className="eyebrow">CURRENT CAPABILITY</p><h2>Application policy and secure queue</h2>
-      <p>Browser-assisted application preparation is now available for eligible saved vacancies in Channel A and for Channel B vacancies added from verified agencies to the shared Job Tracker. The engine checks your standing authorization and vacancy evidence, inspects the employer form, fills only supported facts and records blockers. It stops before final submission; portal sign-in, CV upload and any personal/legal declarations must be verified separately.</p></div>
+      <p>Daily vacancy discovery is active. The application engine is being connected to your saved candidate profile and Master CV. It will prepare eligible applications from verified job evidence, fill only confirmed answers and use your standing authorization only where the employer portal supports the action. It pauses for missing personal data, document upload limitations, security checks and legal consent.</p></div>
     </section>
     <section className="panel">
       <p className="eyebrow">STANDING AUTHORIZATION</p><h2>Routine applications without per-job approval</h2>
