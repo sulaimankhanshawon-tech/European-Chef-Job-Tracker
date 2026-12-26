@@ -68,7 +68,16 @@ export async function POST(request: NextRequest) {
   }
 
   const destination = job.application_url || job.job_url;
-  if (!destination || !/^https:\/\//i.test(destination)) return jsonError("This vacancy has no valid HTTPS application destination.");
+  if (!destination) return jsonError("This vacancy has no valid application destination.");
+  let destinationUrl: URL;
+  try {
+    destinationUrl = new URL(destination);
+    const host = destinationUrl.hostname.toLowerCase();
+    const privateHost = host === "localhost" || host.endsWith(".local") || host === "127.0.0.1" || host === "169.254.169.254" || /^10\./.test(host) || /^192\.168\./.test(host) || /^172\.(1[6-9]|2\d|3[01])\./.test(host);
+    if (destinationUrl.protocol !== "https:" || privateHost || destinationUrl.username || destinationUrl.password) return jsonError("The application destination must be a public HTTPS website.");
+  } catch {
+    return jsonError("This vacancy has no valid HTTPS application destination.");
+  }
   const apiKey = process.env.TINYFISH_API_KEY;
   if (!apiKey) return jsonError("The application browser engine is not configured. Add TINYFISH_API_KEY as a server-only Vercel environment variable.", 503);
 
@@ -105,7 +114,7 @@ export async function POST(request: NextRequest) {
     const targetHost = new URL(destination).hostname.toLowerCase();
     const matching = (portalConnections ?? []).find((portal) => {
       if (!portal.external_profile_id || !portal.portal_url) return false;
-      try { const savedHost = new URL(portal.portal_url).hostname.toLowerCase(); return targetHost === savedHost || targetHost.endsWith("." + savedHost) || savedHost.endsWith("." + targetHost); } catch { return false; }
+      try { const savedHost = new URL(portal.portal_url).hostname.toLowerCase(); return targetHost === savedHost || targetHost.endsWith("." + savedHost); } catch { return false; }
     });
     destinationProfileId = matching?.external_profile_id ?? null;
   } catch { /* destination was validated above */ }
