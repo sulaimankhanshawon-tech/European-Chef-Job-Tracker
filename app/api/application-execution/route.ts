@@ -212,7 +212,7 @@ export async function POST(request: NextRequest) {
             existing_application_found: { type: "boolean" },
             summary: { type: "string" }
           },
-          required: ["fields_found", "fields_filled", "missing_required_fields", "documents_requested", "login_required", "captcha_or_security_checkpoint", "consent_or_attestation_required", "reached_review", "submitted", "summary"]
+          required: ["fields_found", "fields_filled", "missing_required_fields", "documents_requested", "login_required", "captcha_or_security_checkpoint", "consent_or_attestation_required", "reached_review", "submitted", "confirmation_reference", "confirmation_text", "confirmation_url", "existing_application_found", "summary"]
         }
       })
     });
