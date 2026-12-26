@@ -110,9 +110,6 @@ export async function reviewAgencyVacancy(formData: FormData) {
   if (status === "Verified match" && (international !== "Accepted" || sponsorship !== "Verified" || !evidence || !evidenceUrl)) {
     throw new Error("A verified match requires confirmed international eligibility, verified employer work-permit support, written evidence and an evidence URL.");
   }
-  if (status === "Verified match" && (costCoverage === "Not covered")) {
-    throw new Error("This tracker excludes vacancies where work-permit costs are explicitly not covered. Keep it under review or reject it.");
-  }
   if (international === "Not accepted" || sponsorship === "Not offered") {
     if (status === "Verified match") throw new Error("This vacancy cannot be a verified match with these eligibility results.");
   }
@@ -152,7 +149,6 @@ export async function addAgencyVacancyToJob(formData: FormData) {
   if (vacancy.vacancy_status !== "Verified match" || vacancy.international_candidate_status !== "Accepted" || vacancy.sponsorship_status !== "Verified" || !vacancy.sponsorship_evidence || !vacancy.evidence_url) {
     throw new Error("This vacancy is not a fully verified international and employer-permit match. Complete its evidence review first.");
   }
-  if (vacancy.work_permit_cost_coverage === "Not covered") throw new Error("This vacancy has work-permit costs marked Not covered and cannot be added as a verified match.");
   const { data: duplicate } = await supabase.from("jobs").select("id").eq("user_id", userId).eq("job_url", vacancy.job_url).maybeSingle();
   if (duplicate) {
     revalidatePath("/jobs"); revalidatePath("/applications"); revalidatePath("/agencies");
