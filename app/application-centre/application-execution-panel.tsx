@@ -25,6 +25,9 @@ type Result = {
   documentsRequested?: string[];
   reachedReview?: boolean;
   submitted?: boolean;
+  confirmationReference?: string | null;
+  confirmationText?: string | null;
+  confirmationUrl?: string | null;
   summary?: string;
 };
 
@@ -107,7 +110,9 @@ export default function ApplicationExecutionPanel({ jobs, authorizationEnabled, 
                     {!!result.missingRequiredFields?.length && <p>Missing information: {result.missingRequiredFields.join(", ")}</p>}
                     {!!result.documentsRequested?.length && <p>Documents requested: {result.documentsRequested.join(", ")}</p>}
                     {result.pauseReason && <p>Paused: {result.pauseReason}</p>}
-                    {result.nextAction && <p>Next: {result.nextAction}</p>}\n                    {result.confirmationReference && <p>Confirmation reference: {result.confirmationReference}</p>}\n                    {result.confirmationUrl && <p><a href={result.confirmationUrl} target="_blank" rel="noreferrer">Open confirmation page</a></p>}
+                    {result.nextAction && <p>Next: {result.nextAction}</p>}
+                    {result.confirmationReference && <p>Confirmation reference: {result.confirmationReference}</p>}
+                    {result.confirmationUrl && <p><a href={result.confirmationUrl} target="_blank" rel="noreferrer">Open confirmation page</a></p>}
                     <small>{result.submitted ? "Submission confirmed by employer portal." : "No confirmed submission recorded."}</small>
                   </div>
                 )}
