@@ -31,7 +31,7 @@ export default async function JobsPage() {
       ) : (
         <JobsTable jobs={jobs ?? []} />
       )}
-      <footer>Private to your account · Target countries: Ireland, Croatia, Poland, Slovenia, Austria, Switzerland, Malta, Romania, Hungary and Germany</footer>
+      <footer>Private to your account · Target countries: Ireland, Croatia, Poland, Slovenia, Austria, Switzerland, Liechtenstein, Malta, Romania, Hungary and Germany</footer>
     </main>
   );
 }
