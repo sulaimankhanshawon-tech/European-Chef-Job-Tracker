@@ -84,6 +84,47 @@ export async function saveApplication(input: ApplicationInput) {
   return { success: eventWarning ?? (input.id ? "Application record updated." : "Application record created.") };
 }
 
+export async function startApplication(jobId: string) {
+  const supabase = await createClient();
+  const { data: auth, error: authError } = await supabase.auth.getClaims();
+  const userId = auth?.claims?.sub;
+  if (authError || !userId) return { error: "Your session has expired. Please sign in again." };
+  if (!jobId || typeof jobId !== "string") return { error: "Choose a valid vacancy." };
+
+  const { data: job, error: jobError } = await supabase.from("jobs")
+    .select("id,employer,job_title,job_status").eq("id", jobId).eq("user_id", userId).maybeSingle();
+  if (jobError || !job) return { error: "This vacancy could not be found in your account." };
+  if (job.job_status !== "Open") return { error: "This vacancy is not marked Open. Recheck the employer listing before preparing an application." };
+
+  const { data: existing, error: existingError } = await supabase.from("applications")
+    .select("id,status").eq("job_id", jobId).eq("user_id", userId).maybeSingle();
+  if (existingError) return { error: existingError.message };
+  if (existing) return { success: "An application record already exists for this vacancy.", applicationId: existing.id, existing: true };
+
+  const { data: created, error } = await supabase.from("applications").insert({
+    user_id: userId, job_id: jobId, status: "Preparing",
+    date_prepared: new Date().toISOString().slice(0, 10),
+    notes: "Preparation started from Job Tracker. Sponsorship and international-candidate eligibility must be verified before submission.",
+  }).select("id").single();
+  if (error) {
+    if (error.code === "23505") {
+      const { data: duplicate } = await supabase.from("applications").select("id").eq("job_id", jobId).eq("user_id", userId).maybeSingle();
+      if (duplicate) return { success: "An application record already exists for this vacancy.", applicationId: duplicate.id, existing: true };
+    }
+    return { error: error.message };
+  }
+
+  const { error: eventError } = await supabase.from("application_events").insert({
+    user_id: userId, application_id: created.id, event_type: "created",
+    details: `Application preparation started for ${job.job_title} at ${job.employer}. Submission remains blocked until eligibility, documents and required answers are checked.`,
+  });
+  revalidatePath("/applications");
+  revalidatePath("/readiness");
+  revalidatePath("/application-timeline");
+  revalidatePath("/jobs");
+  return { success: eventError ? "Application created; its timeline event could not be recorded." : "Application preparation started.", applicationId: created.id, existing: false };
+}
+
 export async function deleteApplication(id: string) {
   const supabase = await createClient();
   const { data, error: authError } = await supabase.auth.getClaims();
