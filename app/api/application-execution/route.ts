@@ -96,28 +96,35 @@ export async function POST(request: NextRequest) {
     return jsonError("This vacancy already has a recorded submission or later outcome. Duplicate application execution is blocked.", 409);
   }
 
-  const { data: activeTask } = await supabase.from("application_tasks").select("id,status")
-    .eq("user_id", userId).eq("job_id", jobId).in("status", ["queued", "in_progress", "submitted"]).limit(1).maybeSingle();
-  if (activeTask) return NextResponse.json({ ok: true, existing: true, taskId: activeTask.id, status: activeTask.status, message: "An application task already exists. Check its status instead of starting a duplicate." });
+  const { data: existingTask, error: taskLookupError } = await supabase.from("application_tasks")
+    .select("id,status,audit_log").eq("user_id", userId).eq("job_id", jobId).maybeSingle();
+  if (taskLookupError) return jsonError("Could not check the application queue: " + taskLookupError.message, 500);
+  if (existingTask?.status === "submitted") {
+    return jsonError("This vacancy already has a confirmed application task. Duplicate submission is blocked.", 409);
+  }
+  if (existingTask && ["queued", "in_progress"].includes(existingTask.status)) {
+    return NextResponse.json({ ok: true, existing: true, taskId: existingTask.id, status: existingTask.status, message: "An application task is already running. Check its status instead of starting a duplicate." });
+  }
 
   let applicationId = existingApplication?.id;
   if (!applicationId) {
     const { data: created, error } = await supabase.from("applications").insert({
       user_id: userId, job_id: jobId, status: "Preparing",
       date_prepared: new Date().toISOString().slice(0, 10),
-      notes: "Application packet opened by the AI Application Centre. Browser automation is limited to verified fields and must stop before submission."
+      notes: "Application packet opened by the AI Application Centre. It will use verified profile data and stop for unsupported document uploads or legal checkpoints."
     }).select("id").single();
     if (error) return jsonError("Could not create the application record: " + error.message, 500);
     applicationId = created.id;
     await supabase.from("application_events").insert({
       user_id: userId, application_id: applicationId, event_type: "created",
-      details: "Application preparation started from the AI Application Centre. Submission is not permitted by this browser run."
+      details: "Application preparation started under the active standing authorization policy."
     });
   }
 
   const { data: portalConnections } = await supabase.from("application_portal_connections")
-    .select("portal_url,external_profile_id,connection_status").eq("user_id", userId).eq("connection_status", "connected");
+    .select("id,portal_url,external_profile_id,connection_status").eq("user_id", userId).eq("connection_status", "connected");
   let destinationProfileId: string | null = null;
+  let portalConnectionId: string | null = null;
   try {
     const targetHost = new URL(destination).hostname.toLowerCase();
     const matching = (portalConnections ?? []).find((portal) => {
@@ -125,16 +132,31 @@ export async function POST(request: NextRequest) {
       try { const savedHost = new URL(portal.portal_url).hostname.toLowerCase(); return targetHost === savedHost || targetHost.endsWith("." + savedHost); } catch { return false; }
     });
     destinationProfileId = matching?.external_profile_id ?? null;
+    portalConnectionId = matching?.id ?? null;
   } catch { /* destination was validated above */ }
-  const { data: task, error: taskError } = await supabase.from("application_tasks").insert({
-    user_id: userId, job_id: jobId, channel,
-    status: "in_progress",
-    eligibility_status: "eligible",
-    document_status: "needs_review",
-    next_action: "Inspect the employer form, fill verified answers, and submit only if the saved authorization and every portal/document/legal gate is satisfied.",
-    audit_log: [{ event: "queued", at: new Date().toISOString(), application_id: applicationId, destination }]
-  }).select("id").single();
-  if (taskError) return jsonError("Could not create an execution task: " + taskError.message, 500);
+
+  let taskId: string;
+  if (existingTask) {
+    const previousAudit = Array.isArray(existingTask.audit_log) ? existingTask.audit_log : [];
+    const { error: resetError } = await supabase.from("application_tasks").update({
+      channel, status: "in_progress", eligibility_status: "eligible",
+      document_status: "needs_review", pause_reason: null,
+      next_action: "Inspect the employer form, fill verified answers, and submit only if the saved authorization and every portal/document/legal gate is satisfied.",
+      portal_connection_id: portalConnectionId,
+      audit_log: [...previousAudit, { event: "queued", at: new Date().toISOString(), application_id: applicationId, destination, retry_of: existingTask.id }]
+    }).eq("id", existingTask.id).eq("user_id", userId);
+    if (resetError) return jsonError("Could not reopen the existing application task: " + resetError.message, 500);
+    taskId = existingTask.id;
+  } else {
+    const { data: task, error: taskError } = await supabase.from("application_tasks").insert({
+      user_id: userId, job_id: jobId, channel, portal_connection_id: portalConnectionId,
+      status: "in_progress", eligibility_status: "eligible", document_status: "needs_review",
+      next_action: "Inspect the employer form, fill verified answers, and submit only if the saved authorization and every portal/document/legal gate is satisfied.",
+      audit_log: [{ event: "queued", at: new Date().toISOString(), application_id: applicationId, destination }]
+    }).select("id").single();
+    if (taskError) return jsonError("Could not create an execution task: " + taskError.message, 500);
+    taskId = task.id;
+  }
 
   const goal = [
     "You are preparing a job application for the candidate using only facts explicitly supplied in this task.",
@@ -195,7 +217,7 @@ export async function POST(request: NextRequest) {
       })
     });
   } catch {
-    await supabase.from("application_tasks").update({ status: "failed", pause_reason: "Could not reach the browser automation service.", next_action: "Retry after checking TinyFish service and server configuration." }).eq("id", task.id).eq("user_id", userId);
+    await supabase.from("application_tasks").update({ status: "failed", pause_reason: "Could not reach the browser automation service.", next_action: "Retry after checking TinyFish service and server configuration." }).eq("id", taskId).eq("user_id", userId);
     return jsonError("The browser engine could not be reached. No application was submitted.", 502);
   }
 
@@ -211,7 +233,7 @@ export async function POST(request: NextRequest) {
   }).eq("id", task.id).eq("user_id", userId);
 
   return NextResponse.json({
-    ok: true, taskId: task.id, applicationId, runId: queued.run_id,
+    ok: true, taskId, applicationId, runId: queued.run_id,
     status: "in_progress",
     message: "Application form inspection and safe field preparation started. The browser is instructed to stop before any submission."
   }, { status: 202 });
