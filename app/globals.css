@@ -260,3 +260,19 @@ footer { color: #829087; font-size: 12px; padding-top: 32px; }
 .record-card small { display: block; margin-top: 5px; color: var(--muted, #68736b); }
 .status-pill { display: inline-flex; align-items: center; padding: 5px 9px; border-radius: 999px; background: #edf1ed; color: #34513d; font-size: 12px; white-space: nowrap; }
 @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } .form-grid .full-width { grid-column: auto; } .record-card { flex-direction: column; } }
+
+
+/* Live application preparation panel */
+.application-execution-panel { display:grid; gap:18px; }
+.execution-vacancy-list { display:grid; gap:12px; }
+.execution-vacancy { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px 18px; align-items:center; padding:15px; border:1px solid var(--line); border-radius:13px; background:#fbfdfb; }
+.execution-vacancy-copy { display:grid; gap:5px; min-width:0; }
+.execution-vacancy-copy strong { color:var(--ink); font-size:14px; }
+.execution-vacancy-copy span, .execution-vacancy-copy small { color:var(--muted); font-size:12px; line-height:1.5; overflow-wrap:anywhere; }
+.execution-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.execution-actions button { margin:0; }
+.execution-result { grid-column:1/-1; display:grid; gap:6px; padding:12px 14px; border-radius:10px; background:var(--mint); color:var(--muted); font-size:12px; line-height:1.55; overflow-wrap:anywhere; }
+.execution-result strong { color:var(--green-dark); text-transform:capitalize; }
+.execution-result p { margin:0; }
+.execution-result small { color:var(--green-dark); font-weight:700; }
+@media(max-width:680px) { .execution-vacancy { grid-template-columns:1fr; } .execution-actions { width:100%; } .execution-actions button { flex:1; } }
