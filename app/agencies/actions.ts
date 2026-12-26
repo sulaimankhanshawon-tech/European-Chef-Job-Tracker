@@ -162,6 +162,7 @@ export async function addAgencyVacancyToJob(formData: FormData) {
   const { error: insertError } = await supabase.from("jobs").insert({
     user_id: userId,
     employer,
+    source_name: "Verified agency: " + agency.agency_name,
     job_title: vacancy.job_title,
     country: vacancy.country,
     city: vacancy.city,
