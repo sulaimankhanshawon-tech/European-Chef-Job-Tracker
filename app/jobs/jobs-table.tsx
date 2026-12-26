@@ -24,9 +24,10 @@ type Job = {
   contract_type?: string | null;
   international_candidates_accepted?: boolean | null;
   requirements?: string | null;
+  source_name?: string | null;
 };
 
-const countries = ["Ireland", "Croatia", "Poland", "Slovenia", "Austria", "Switzerland", "Liechtenstein", "Hungary", "Germany"];
+const countries = ["Ireland", "Croatia", "Poland", "Slovenia", "Austria", "Switzerland", "Liechtenstein", "Malta", "Romania", "Hungary", "Germany"];
 const emptyForm: JobInput = {
   employer: "", job_title: "", country: "Ireland", city: "", salary_text: "",
   contract_type: "", job_status: "Open", international_candidates_accepted: "",
@@ -167,7 +168,7 @@ export default function JobsTable({ jobs }: { jobs: Job[] }) {
                 <div><p className="job-location">{job.city ? job.city + ", " : ""}{job.country}</p><h2>{job.job_title}</h2><p className="job-employer">{job.employer}</p></div>
                 <span className={job.sponsorship_status === "Verified" ? "tag tag-verified" : "tag"}>{job.sponsorship_status} sponsorship</span>
               </div>
-              <div className="job-meta"><span>{job.salary_text || "Salary not stated"}</span><span>Permit costs: {job.work_permit_cost_coverage || "Not stated"}</span><span>Status: {job.job_status}</span></div>
+              <div className="job-meta"><span>Source: {job.source_name || "Manual entry"}</span><span>{job.salary_text || "Salary not stated"}</span><span>Permit costs: {job.work_permit_cost_coverage || "Not stated"}</span><span>Status: {job.job_status}</span></div>
               {job.sponsorship_evidence && <p className="evidence"><strong>Evidence:</strong> {job.sponsorship_evidence}</p>}
               {job.fit_notes && <p className="fit-notes">{job.fit_notes}</p>}
               <div className="job-card-foot"><span>Found {job.date_found} · Checked {job.last_checked}</span><div className="job-links">{job.evidence_url && <a href={job.evidence_url} target="_blank" rel="noreferrer">Sponsorship proof ↗</a>}<a href={job.job_url} target="_blank" rel="noreferrer">Job listing ↗</a>{job.application_url && <a href={job.application_url} target="_blank" rel="noreferrer">Apply ↗</a>}</div></div>
