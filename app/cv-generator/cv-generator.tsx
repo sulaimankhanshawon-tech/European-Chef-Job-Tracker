@@ -9,7 +9,7 @@ import { jsPDF } from "jspdf";
 
 type Job = { id: string; employer: string; job_title: string; country: string; city: string | null; requirements: string | null; fit_notes: string | null; job_url: string; application_url: string | null };
 type Application = { id: string; job_id: string; status: string };
-type Props = { candidateName: string; currentLocation: string; jobs: Job[]; applications: Application[]; aiConfigured: boolean };
+type Props = { candidateName: string; currentLocation: string; jobs: Job[]; applications: Application[]; aiConfigured: boolean; initialJobId?: string; initialApplicationId?: string };
 
 const SECTION_HEADINGS = new Set([
   "PROFESSIONAL PROFILE", "PROFILE", "CAREER SUMMARY", "KEY ACHIEVEMENTS",
@@ -163,10 +163,10 @@ function pdfBlob(content: string, kind: "cv" | "letter") {
   return pdf.output("blob");
 }
 
-export default function CvGenerator({ candidateName, currentLocation, jobs, applications, aiConfigured }: Props) {
+export default function CvGenerator({ candidateName, currentLocation, jobs, applications, aiConfigured, initialJobId = "", initialApplicationId = "" }: Props) {
   const router = useRouter();
-  const [jobId, setJobId] = useState(jobs[0]?.id ?? "");
-  const [applicationId, setApplicationId] = useState("");
+  const [jobId, setJobId] = useState(jobs.some((item) => item.id === initialJobId) ? initialJobId : jobs[0]?.id ?? "");
+  const [applicationId, setApplicationId] = useState(initialApplicationId);
   const [cv, setCv] = useState("");
   const [letter, setLetter] = useState("");
   const [message, setMessage] = useState("");
