@@ -94,7 +94,7 @@ export async function POST(request: NextRequest) {
       try { const savedHost = new URL(portal.portal_url).hostname.toLowerCase(); return targetHost === savedHost || targetHost.endsWith("." + savedHost) || savedHost.endsWith("." + targetHost); } catch { return false; }
     });
     destinationProfileId = matching?.external_profile_id ?? null;
-  } catch { /* destination was validated above */ }\n
+  } catch { /* destination was validated above */ }
   const { data: task, error: taskError } = await supabase.from("application_tasks").insert({
     user_id: userId, job_id: jobId, channel,
     status: "in_progress",
