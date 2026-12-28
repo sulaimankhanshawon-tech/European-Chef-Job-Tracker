@@ -78,7 +78,7 @@ export default function ApplicationExecutionPanel({ jobs, authorizationEnabled, 
       <div>
         <p className="eyebrow">LIVE APPLICATION PREPARATION</p>
         <h2>Prepare employer application forms</h2>
-        <p>Choose an open, eligibility-qualified direct-employer vacancy. The browser will inspect the exact application page and fill only fields supported by confirmed CV facts. It must stop before submission.</p>
+        <p>Choose an open, eligibility-qualified vacancy. The browser will inspect the exact application page, fill only supported facts and stop at final review. Submission is a separate step for the exact vacancy.</p>
         {!authorizationEnabled && <p className="channel-footnote">Standing authorization is currently disabled. Enable it in Automatic Application Engine before starting a preparation task.</p>}
       </div>
       {jobs.length === 0 ? <p>No open vacancies are currently saved in your tracker.</p> : (
@@ -96,7 +96,7 @@ export default function ApplicationExecutionPanel({ jobs, authorizationEnabled, 
                 </div>
                 <div className="execution-actions">
                   <button type="button" className="primary-button" disabled={!authorizationEnabled || !candidateProfileReady || !hasMasterCv || !!busy} onClick={() => start(job)}>
-                    {busyHere && !taskId ? "Starting…" : "Apply automatically"}
+                    {busyHere && !taskId ? "Starting…" : "Prepare & fill form"}
                   </button>
                   {taskId && <button type="button" className="quiet-button" disabled={!!busy} onClick={() => check(job.id, taskId)}>Check status</button>}
                 </div>
