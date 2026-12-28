@@ -74,8 +74,8 @@ export async function POST(request: NextRequest) {
   let confirmationUrl = typeof result.confirmation_url === "string" ? result.confirmation_url.trim().slice(0, 1000) : "";
   try { if (confirmationUrl && new URL(confirmationUrl).protocol !== "https:") confirmationUrl = ""; } catch { confirmationUrl = ""; }
   const existingApplicationFound = result.existing_application_found === true;
-  const confirmedSubmission = browserClaimsSubmission && Boolean(confirmationReference && confirmationText)
-    && reachedReview && !missing.length && !documents.length && !login && !captcha && !consent && !existingApplicationFound;
+  // Preparation runs are never authorized to submit. Any browser-reported submission is treated as UNKNOWN and must be checked read-only.
+  const confirmedSubmission = false;
 
   let status = "awaiting_approval";
   let pauseReason = "The employer form preparation result is awaiting review. No confirmed portal receipt has been observed.";
@@ -89,14 +89,10 @@ export async function POST(request: NextRequest) {
     status = "blocked";
     pauseReason = "The employer portal indicated an existing application for this vacancy. The system did not submit another application.";
     nextAction = "Check the existing application in the employer portal read-only; do not reapply.";
-  } else if (browserClaimsSubmission && !confirmedSubmission) {
+  } else if (browserClaimsSubmission) {
     status = "blocked";
-    pauseReason = "The browser reported a submission but did not provide a complete confirmation reference and confirmation text. Submission status is UNKNOWN.";
+    pauseReason = "The browser unexpectedly reported a submission during a preparation-only run. Submission status is UNKNOWN.";
     nextAction = "Check the employer application history read-only. Do not submit again unless the portal confirms no application exists.";
-  } else if (confirmedSubmission) {
-    status = "submitted";
-    pauseReason = null;
-    nextAction = "Application submission confirmed by the employer portal. Monitor the employer's response.";
   }
 
   const entry = {
