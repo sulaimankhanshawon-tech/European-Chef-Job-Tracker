@@ -170,11 +170,11 @@ export async function POST(request: NextRequest) {
     "Do not accept terms, consent, declarations, privacy notices or attestations on the candidate's behalf.",
     "Do not bypass CAPTCHA, anti-bot checks, login/security checks or access controls. If encountered, stop and report the checkpoint.",
     "Never claim the saved Master CV has been uploaded; the remote browser has no documented file-transfer channel. If a CV upload control is required, stop and report it as a blocker.",
-    "Standing authorization is active for routine qualifying applications. If the form is public/supported, every required field is filled with the exact supplied facts, no CV upload is required, no missing personal answer remains, and no new legal consent, attestation, CAPTCHA, login checkpoint, payment or security control is present, you may submit this exact vacancy once. Do not submit if any prerequisite is unclear.",
+    "This run is strictly preparation-only. Fill supported fields using confirmed facts and stop at the final review screen. NEVER click Apply, Submit, Send, Finish, or any control that transmits the application. Standing authorization does not override the requirement for an explicit user request for this exact vacancy before submission.",
     "If the form requests a CV file, stop before submission and report the upload field. Do not attempt to upload a file from a URL or invent an attachment.",
     "Do not write or attach a cover letter; leave optional message/cover-letter fields blank.",
     "Before any submission, check the portal page for an existing application for this exact vacancy. If already submitted, do not submit again.",
-    "If all gates pass and the portal accepts the application, submit once and return the visible confirmation text, reference ID, confirmation URL and date. A click alone is not proof.",
+    "Do not submit under any circumstances in this run. Report whether the form reached final review and provide the exact next manual action. A filled form is not a submitted application.",
     "Return a structured result describing page title, employer, role, form fields found, fields filled, missing required fields, documents requested, login/captcha/security/consent blockers, whether the form reached review, whether the portal confirmed submission, confirmation text/reference/URL and any existing application found.",
     "Vacancy: " + job.job_title + " at " + job.employer + ", " + job.city + ", " + job.country + ". Requirements: " + (job.requirements || "Not recorded") + ". Fit notes: " + (job.fit_notes || "Not recorded") + ". Sponsorship evidence: " + (job.sponsorship_evidence || "Not recorded") + ". Evidence URL: " + (job.evidence_url || "Not recorded") + "."
   ].join("\n");
