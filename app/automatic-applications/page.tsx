@@ -59,6 +59,18 @@ export default async function AutomaticApplicationsPage({ searchParams }: { sear
         </form>
       </>}
     </section>
+    {params.profile_error && <p className="jobs-feedback" role="alert">{decodeURIComponent(params.profile_error)}</p>}
+    <CandidateApplicationProfileForm
+      profile={candidateProfile}
+      accountEmail={authUser?.user?.email || ""}
+      saved={params.profile_saved === "1"}
+    />
+    <section className="panel">
+      <p className="eyebrow">MASTER CV REQUIRED</p>
+      <h2>Upload your original CV</h2>
+      <p>{masterCvs?.length ? "A Master CV is saved in your private document library." : "No Master CV file is currently saved. Upload your original CV in Documents before the application engine can attach it to employer forms."}</p>
+      <Link className="primary-link" href="/documents">Open private Documents Library</Link>
+    </section>
     <section className="panel">
       <div><p className="eyebrow">CHANNEL A — CONNECTED PORTAL</p><h2>Indeed Ireland</h2>
       <p>Link the saved Indeed candidate session to this application centre. The check is read-only and will never accept legal terms or submit an application.</p></div>
